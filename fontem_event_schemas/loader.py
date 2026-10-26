@@ -56,6 +56,7 @@ _EVENT_TYPE_CATEGORY: dict[str, str] = {
     "UpsertRelationship":     "entities",
     "UpsertDisclosure":       "entities",
     "UpsertExchangeRate":     "entities",
+    "UpsertTradeFlow":        "entities",
     "UpsertPetition":         "entities",
     "TranslateAuthorityName": "entities",
     "TranslateContractTitle": "entities",

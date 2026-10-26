@@ -731,6 +731,37 @@ def upsert_exchange_rate(
     return out
 
 
+def upsert_trade_flow(
+    *,
+    reporter: str,
+    partner: str,
+    product: str,
+    flow: str,
+    year: int,
+    monthly_value_eur: list[float],
+    monthly_quantity_kg: list[int],
+    source: str | None = None,
+) -> dict[str, Any]:
+    """Build an UpsertTradeFlow payload (v1).
+
+    The annual totals are derived here rather than passed in, so a
+    payload can never state a year that disagrees with its months.
+    """
+    values = [round(float(v), 2) for v in monthly_value_eur]
+    quantities = [int(q) for q in monthly_quantity_kg]
+    out: dict[str, Any] = {
+        "reporter": reporter, "partner": partner, "product": product,
+        "flow": flow, "year": int(year),
+        "value_eur": round(sum(values), 2),
+        "quantity_kg": sum(quantities),
+        "monthly_value_eur": values,
+        "monthly_quantity_kg": quantities,
+    }
+    if source:
+        out["source"] = source
+    return out
+
+
 def translate_authority_name(
     *,
     authority_id: str,

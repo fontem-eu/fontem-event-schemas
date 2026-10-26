@@ -898,3 +898,35 @@ def test_a_disclosure_title_translation_is_keyed_like_the_disclosure():
         source_lang="lt", detected_by="nebius:google/gemma-3-27b-it")
     validate("TranslateDisclosureTitle", 1, payload)
     assert (payload["system"], payload["disclosure_id"]) == ("eu-cohesion", "Q7")
+
+
+def _trade_flow(**overrides):
+    kwargs = {"reporter": "SK", "partner": "RU", "product": "2709",
+              "flow": "import", "year": 2026,
+              "monthly_value_eur": [141791733.718, 0.105] + [0] * 10,
+              "monthly_quantity_kg": [380341000, 7] + [0] * 10,
+              "source": "eurostat-comext"}
+    kwargs.update(overrides)
+    return builders.upsert_trade_flow(**kwargs)
+
+
+def test_a_trade_flow_derives_its_annual_totals_from_the_months():
+    payload = _trade_flow()
+    validate("UpsertTradeFlow", 1, payload)
+    assert payload["monthly_value_eur"][:2] == [141791733.72, 0.1]
+    assert payload["value_eur"] == 141791733.82
+    assert payload["quantity_kg"] == 380341007
+
+
+@pytest.mark.parametrize("bad", [
+    {"monthly_value_eur": [1.0] * 11},           # a year is twelve months
+    {"monthly_quantity_kg": [-1] + [0] * 11},    # customs mass is never negative
+    {"flow": "re-export"},                       # import or export only
+    {"reporter": "HUN"},                         # alpha-2, not alpha-3
+    {"product": "TOTAL"},                        # the all-products total is not a product
+])
+def test_a_trade_flow_the_schema_refuses(bad):
+    payload = _trade_flow()
+    payload.update(bad)
+    with pytest.raises(EventValidationError):
+        validate("UpsertTradeFlow", 1, payload)
