@@ -39,7 +39,7 @@ _CASES = [
     ("UpsertExchangeRate", builders.upsert_exchange_rate,
      {"base": "USD", "target": "EUR", "date": "2026-08-26", "rate": 0.92}),
     ("UpsertTradeFlow", builders.upsert_trade_flow,
-     {"reporter": "HU", "partner": "RU", "product": "2709", "flow": "import",
+     {"reporter": "HUN", "partner": "RUS", "product": "2709", "flow": "import",
       "year": 2026, "monthly_value_eur": [65482901.67] + [0] * 11,
       "monthly_quantity_kg": [168243000] + [0] * 11}),
     ("TranslateAuthorityName", builders.translate_authority_name,

@@ -9,8 +9,8 @@
     "value_eur", "quantity_kg", "monthly_value_eur", "monthly_quantity_kg"
   ],
   "properties": {
-    "reporter": { "type": "string", "pattern": "^[A-Z]{2}$", "description": "Reporting country, ISO 3166 alpha-2 as Eurostat writes it (GR for Greece, not the NUTS 'EL')." },
-    "partner":  { "type": "string", "pattern": "^[A-Z]{2}$", "description": "Partner country or territory, alpha-2. Also Eurostat's statistical partner codes (QP high seas, QS stores and provisions, QZ not specified for commercial or military reasons, ...)." },
+    "reporter": { "type": "string", "pattern": "^[A-Z]{3}$", "description": "Reporting country, ISO 3166 alpha-3 — the graph's country convention ('HUN', 'DEU')." },
+    "partner":  { "type": "string", "pattern": "^[A-Z]{2,3}$", "description": "Partner country or territory, ISO 3166 alpha-3 ('RUS'; Kosovo 'XKX'). Eurostat's partner codes with no ISO equivalent keep their two letters: QP high seas, QS stores and provisions, QZ not specified for commercial or military reasons, XC Ceuta, XL Melilla, ..." },
     "product":  { "type": "string", "pattern": "^[0-9]{2}[0-9A-Z]{0,6}$", "description": "Product code in the Combined Nomenclature: a 2-digit chapter, 4-digit HS heading, 6-digit subheading or 8-digit CN code. Letters mark the chapter-level buckets Eurostat publishes for confidential or unallocated trade, e.g. '27XX'." },
     "flow":     { "type": "string", "enum": ["import", "export"] },
     "year":     { "type": "integer", "minimum": 1988, "maximum": 2100 },

@@ -901,13 +901,18 @@ def test_a_disclosure_title_translation_is_keyed_like_the_disclosure():
 
 
 def _trade_flow(**overrides):
-    kwargs = {"reporter": "SK", "partner": "RU", "product": "2709",
+    kwargs = {"reporter": "SVK", "partner": "RUS", "product": "2709",
               "flow": "import", "year": 2026,
               "monthly_value_eur": [141791733.718, 0.105] + [0] * 10,
               "monthly_quantity_kg": [380341000, 7] + [0] * 10,
               "source": "eurostat-comext"}
     kwargs.update(overrides)
     return builders.upsert_trade_flow(**kwargs)
+
+
+def test_a_trade_flow_partner_may_be_a_eurostat_pseudo_code():
+    """Stores and provisions (QS) is trade with no ISO country."""
+    validate("UpsertTradeFlow", 1, _trade_flow(partner="QS"))
 
 
 def test_a_trade_flow_derives_its_annual_totals_from_the_months():
@@ -922,7 +927,8 @@ def test_a_trade_flow_derives_its_annual_totals_from_the_months():
     {"monthly_value_eur": [1.0] * 11},           # a year is twelve months
     {"monthly_quantity_kg": [-1] + [0] * 11},    # customs mass is never negative
     {"flow": "re-export"},                       # import or export only
-    {"reporter": "HUN"},                         # alpha-2, not alpha-3
+    {"reporter": "HU"},                          # alpha-3, the graph convention
+    {"partner": "Q1"},                           # letters only
     {"product": "TOTAL"},                        # the all-products total is not a product
 ])
 def test_a_trade_flow_the_schema_refuses(bad):
