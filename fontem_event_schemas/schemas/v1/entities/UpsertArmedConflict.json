@@ -1,0 +1,229 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.fontem.eu/v1/entities/UpsertArmedConflict.json",
+  "title": "UpsertArmedConflict",
+  "description": "One armed conflict as the UCDP/PRIO Armed Conflict Dataset records it: a contested incompatibility over government or territory where the use of armed force between two parties, at least one of them a state's government, results in at least 25 battle-related deaths in a calendar year. Identified by UCDP's conflict_id, stable across releases. The event carries the whole conflict as the release has it, every year and every episode, so a new release replaces the conflict whole. Years below the 25-death threshold are not in the dataset, so a gap in `years` is not peace, only fewer deaths than the threshold.",
+  "type": "object",
+  "required": [
+    "conflict_id",
+    "location",
+    "side_a",
+    "side_b",
+    "incompatibility",
+    "years",
+    "intensity_levels",
+    "conflict_types",
+    "episodes",
+    "participants",
+    "version"
+  ],
+  "properties": {
+    "conflict_id": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "UCDP conflict ID, e.g. 13243 (Russia v Ukraine). Its page is https://ucdp.uu.se/conflict/<id>."
+    },
+    "location": {
+      "type": "string",
+      "minLength": 1,
+      "description": "UCDP's location: the government(s) whose territory the conflict concerns, e.g. 'Russia (Soviet Union), Ukraine'."
+    },
+    "side_a": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Primary party on side A in the newest year, as UCDP names it. Always a government ('Government of Russia (Soviet Union)')."
+    },
+    "side_b": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Primary party on side B in the newest year: a government in an interstate conflict, otherwise an armed group."
+    },
+    "incompatibility": {
+      "type": "integer",
+      "enum": [
+        1,
+        2,
+        3
+      ],
+      "description": "What is contested: 1 territory, 2 government, 3 both."
+    },
+    "territory_name": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The contested territory in the newest year, for incompatibility 1 or 3."
+    },
+    "region": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "UCDP region code(s) of the location: 1 Europe, 2 Middle East, 3 Asia, 4 Africa, 5 Americas; several are comma-separated."
+    },
+    "start_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date",
+      "description": "Date of the conflict's first battle-related death."
+    },
+    "start_precision": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 5,
+      "description": "UCDP's precision of start_date: 1 exact day, 2 within a week, 3 within a month, 4 within a year, 5 unclear."
+    },
+    "years": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "integer",
+        "minimum": 1946,
+        "maximum": 2100
+      },
+      "description": "The years with at least 25 battle-related deaths, ascending."
+    },
+    "intensity_levels": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "integer",
+        "enum": [
+          1,
+          2
+        ]
+      },
+      "description": "Per year, aligned with `years`: 1 minor (25-999 deaths), 2 war (1,000 or more)."
+    },
+    "conflict_types": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "integer",
+        "enum": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "description": "Per year, aligned with `years`: 1 extrasystemic, 2 interstate, 3 intrastate, 4 internationalized intrastate (another state's troops on a side)."
+    },
+    "episodes": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Periods of continuous activity, oldest first. An episode ends when a year falls below 25 deaths.",
+      "items": {
+        "type": "object",
+        "required": [
+          "start_date",
+          "start_precision"
+        ],
+        "properties": {
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "description": "When the episode reached 25 battle-related deaths within a year (UCDP start_date2)."
+          },
+          "start_precision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "end_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "When the episode ended; null while it is ongoing in the newest year of the release."
+          },
+          "end_precision": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 5
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "participants": {
+      "type": "array",
+      "description": "The governments on either side, with the country each is, one entry per country and role. Armed groups are not countries and are named only in side_a / side_b. A government UCDP lists as a secondary party supports a primary party with troops; primary and secondary parties are both participants, told apart by `primary`.",
+      "items": {
+        "type": "object",
+        "required": [
+          "country",
+          "side",
+          "primary",
+          "name",
+          "years"
+        ],
+        "properties": {
+          "country": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "ISO 3166 alpha-3 of the government, the graph's country convention."
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B"
+            ]
+          },
+          "primary": {
+            "type": "boolean",
+            "description": "True for a primary party (side_a / side_b), false for a secondary party supporting it with troops (side_a_2nd / side_b_2nd)."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The party as UCDP names it, e.g. 'Government of North Korea'."
+          },
+          "gwno": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Gleditsch-Ward country code UCDP gives the party."
+          },
+          "years": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "integer",
+              "minimum": 1946,
+              "maximum": 2100
+            },
+            "description": "The conflict's years in which the party had this role, ascending."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "UCDP release, e.g. '26.1'."
+    },
+    "source": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Publisher dataset, e.g. 'ucdp-prio-acd'."
+    }
+  },
+  "additionalProperties": false
+}

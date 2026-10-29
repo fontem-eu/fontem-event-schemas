@@ -1,0 +1,20 @@
+{
+  "change_id": 890,
+  "year": 2014,
+  "version": "6",
+  "month": 3,
+  "procedure": 1,
+  "gainer": "RUS",
+  "gainer_code": 365,
+  "gainer_name": "Russia",
+  "loser": "UKR",
+  "loser_code": 369,
+  "loser_name": "Ukraine",
+  "entity_code": 369,
+  "area_km2": 27000.0,
+  "population": 2400000,
+  "whole_unit": true,
+  "independence": false,
+  "military_conflict": true,
+  "source": "cow-territorial-change"
+}

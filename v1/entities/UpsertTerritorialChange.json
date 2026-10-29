@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.fontem.eu/v1/entities/UpsertTerritorialChange.json",
+  "title": "UpsertTerritorialChange",
+  "description": "One transfer of territory as the Correlates of War Territorial Change data set records it (Tir, Schafer, Diehl and Goertz 1998): territory changing hands where at least one side is a state of the COW state system, by conquest, annexation, cession, secession, unification or mandate. Identified by the data set's own change number. The data set is dated to the month at best; a change in a war is dated by the treaty that confirmed it, or else by when the action ceased, a plebiscite or an act of annexation.",
+  "type": "object",
+  "required": [
+    "change_id",
+    "year",
+    "version"
+  ],
+  "properties": {
+    "change_id": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The data set's territorial change number, e.g. 890 (Crimea, 2014)."
+    },
+    "year": {
+      "type": "integer",
+      "minimum": 1816,
+      "maximum": 2100
+    },
+    "month": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 12,
+      "description": "Month of the change; null where the data set could not ascertain it."
+    },
+    "procedure": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "enum": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        null
+      ],
+      "description": "1 conquest, 2 annexation, 3 cession, 4 secession, 5 unification, 6 mandated territory; null where it does not apply (most independences)."
+    },
+    "gainer": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Z]{3}$",
+      "description": "ISO 3166 alpha-3 of the gaining state; null when the gainer has no ISO code (a former state, a non-state entity)."
+    },
+    "gainer_code": {
+      "type": "integer",
+      "description": "COW code of the gaining entity."
+    },
+    "gainer_name": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "COW name of the gaining entity."
+    },
+    "loser": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Z]{3}$",
+      "description": "ISO 3166 alpha-3 of the losing state, null as for gainer."
+    },
+    "loser_code": {
+      "type": "integer",
+      "description": "COW code of the losing entity."
+    },
+    "loser_name": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "COW name of the losing entity."
+    },
+    "entity_code": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "COW code of the unit exchanged (the data set's Entities list names them)."
+    },
+    "area_km2": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "population": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "whole_unit": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "True when the whole unit changed hands, false for a part; null when undetermined."
+    },
+    "independence": {
+      "type": "boolean",
+      "description": "The change ended colonial rule over a dependency."
+    },
+    "military_conflict": {
+      "type": "boolean",
+      "description": "Organised forces of both sides fought over it."
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Data set version, e.g. '6'."
+    },
+    "source": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Publisher dataset, e.g. 'cow-territorial-change'."
+    }
+  },
+  "additionalProperties": false
+}

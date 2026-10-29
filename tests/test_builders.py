@@ -969,3 +969,90 @@ def test_a_trade_total_the_schema_refuses(bad):
     payload.update(bad)
     with pytest.raises(EventValidationError):
         validate("UpsertTradeTotal", 1, payload)
+
+
+def _armed_conflict(**overrides):
+    kwargs = {
+        "conflict_id": 393, "location": "Georgia",
+        "side_a": "Government of Georgia", "side_b": "Republic of South Ossetia",
+        "incompatibility": 1, "territory_name": "South Ossetia", "region": "1",
+        "start_date": "1992-05-12", "start_precision": 1,
+        "years": {2008: (1, 4), 1992: (1, 3), 2004: (1, 3)},
+        "episodes": [
+            {"start_date": "2008-08-12", "start_precision": 2,
+             "end_date": "2008-11-09", "end_precision": None},
+            {"start_date": "1992-06-08", "start_precision": 1,
+             "end_date": "1992-08-14", "end_precision": None},
+        ],
+        "participants": [
+            {"country": "RUS", "side": "B", "primary": False,
+             "name": "Government of Russia (Soviet Union)", "gwno": 365, "years": [2008]},
+            {"country": "GEO", "side": "A", "primary": True,
+             "name": "Government of Georgia", "gwno": 372, "years": [2008, 1992, 2004]},
+        ],
+        "version": "26.1", "source": "ucdp-prio-acd",
+    }
+    kwargs.update(overrides)
+    return builders.upsert_armed_conflict(**kwargs)
+
+
+def test_an_armed_conflict_keeps_its_years_aligned_and_ordered():
+    payload = _armed_conflict()
+    validate("UpsertArmedConflict", 1, payload)
+    assert payload["years"] == [1992, 2004, 2008]
+    assert payload["intensity_levels"] == [1, 1, 1]
+    assert payload["conflict_types"] == [3, 3, 4]     # internationalized in 2008
+    assert [e["start_date"] for e in payload["episodes"]] == ["1992-06-08", "2008-08-12"]
+    assert "end_precision" not in payload["episodes"][0]
+    assert [(p["country"], p["side"], p["primary"]) for p in payload["participants"]] == [
+        ("GEO", "A", True), ("RUS", "B", False)]
+    assert payload["participants"][0]["years"] == [1992, 2004, 2008]
+
+
+def test_an_unchanged_conflict_builds_the_same_payload():
+    shuffled = _armed_conflict(participants=list(reversed(_armed_conflict()["participants"])))
+    assert shuffled == _armed_conflict()
+
+
+@pytest.mark.parametrize("bad", [
+    {"participants": [{"country": "RU", "side": "A", "primary": True,
+                       "name": "Government of Russia", "years": [2008]}]},  # alpha-3
+    {"participants": [{"country": "RUS", "side": "C", "primary": True,
+                       "name": "Government of Russia", "years": [2008]}]},  # two sides
+    {"incompatibility": 4},                                   # territory, government or both
+    {"episodes": []},                                         # a conflict has an episode
+])
+def test_an_armed_conflict_rejects(bad):
+    payload = _armed_conflict()
+    payload.update(bad)
+    with pytest.raises(EventValidationError):
+        validate("UpsertArmedConflict", 1, payload)
+
+
+def test_a_territorial_change_leaves_out_what_the_data_set_does_not_know():
+    payload = builders.upsert_territorial_change(
+        change_id=890, year=2014, version="6", month=3, procedure=1,
+        gainer="RUS", gainer_code=365, loser="UKR", loser_code=369,
+        area_km2=27000.0, population=None, whole_unit=True,
+        independence=False, military_conflict=True)
+    validate("UpsertTerritorialChange", 1, payload)
+    assert "population" not in payload
+    assert payload["independence"] is False
+
+
+def test_a_territorial_change_refuses_an_unknown_field():
+    with pytest.raises(TypeError):
+        builders.upsert_territorial_change(change_id=890, year=2014, version="6",
+                                           annexed=True)
+
+
+@pytest.mark.parametrize("bad", [
+    {"procedure": 7},          # six procedures
+    {"month": 13},
+    {"gainer": "RU"},          # alpha-3
+])
+def test_a_territorial_change_rejects(bad):
+    payload = builders.upsert_territorial_change(change_id=890, year=2014, version="6")
+    payload.update(bad)
+    with pytest.raises(EventValidationError):
+        validate("UpsertTerritorialChange", 1, payload)

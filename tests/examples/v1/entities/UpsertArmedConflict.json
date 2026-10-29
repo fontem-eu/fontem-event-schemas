@@ -1,0 +1,76 @@
+{
+  "conflict_id": 13243,
+  "location": "Russia (Soviet Union), Ukraine",
+  "side_a": "Government of Russia (Soviet Union)",
+  "side_b": "Government of Ukraine",
+  "incompatibility": 3,
+  "years": [
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "intensity_levels": [
+    2,
+    2,
+    2,
+    2
+  ],
+  "conflict_types": [
+    2,
+    2,
+    2,
+    2
+  ],
+  "episodes": [
+    {
+      "start_date": "2022-02-24",
+      "start_precision": 1
+    }
+  ],
+  "participants": [
+    {
+      "country": "PRK",
+      "side": "A",
+      "primary": false,
+      "name": "Government of North Korea",
+      "gwno": 731,
+      "years": [
+        2024,
+        2025
+      ]
+    },
+    {
+      "country": "RUS",
+      "side": "A",
+      "primary": true,
+      "name": "Government of Russia (Soviet Union)",
+      "gwno": 365,
+      "years": [
+        2022,
+        2023,
+        2024,
+        2025
+      ]
+    },
+    {
+      "country": "UKR",
+      "side": "B",
+      "primary": true,
+      "name": "Government of Ukraine",
+      "gwno": 369,
+      "years": [
+        2022,
+        2023,
+        2024,
+        2025
+      ]
+    }
+  ],
+  "version": "26.1",
+  "territory_name": "Crimea",
+  "region": "1",
+  "start_date": "2014-03-18",
+  "start_precision": 1,
+  "source": "ucdp-prio-acd"
+}

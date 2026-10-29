@@ -793,6 +793,81 @@ def upsert_trade_total(
         out["source"] = source
     return out
 
+def upsert_armed_conflict(  # pylint: disable=too-many-arguments
+    *,
+    conflict_id: int,
+    location: str,
+    side_a: str,
+    side_b: str,
+    incompatibility: int,
+    years: Mapping[int, tuple[int, int]],
+    episodes: list[dict[str, Any]],
+    participants: list[dict[str, Any]],
+    version: str,
+    territory_name: str | None = None,
+    region: str | None = None,
+    start_date: str | None = None,
+    start_precision: int | None = None,
+    source: str | None = None,
+) -> dict[str, Any]:
+    """Build an UpsertArmedConflict payload (v1): one UCDP/PRIO conflict,
+    every year and episode of the release.
+
+    ``years`` maps each year to its (intensity_level, type_of_conflict);
+    the payload's aligned per-year arrays are derived from it here, so
+    they cannot fall out of step. Participants and their years are
+    sorted, so a re-emit of an unchanged conflict is byte-identical.
+    """
+    ordered = sorted(years)
+    out: dict[str, Any] = {
+        "conflict_id": int(conflict_id), "location": location,
+        "side_a": side_a, "side_b": side_b,
+        "incompatibility": int(incompatibility),
+        "years": ordered,
+        "intensity_levels": [int(years[y][0]) for y in ordered],
+        "conflict_types": [int(years[y][1]) for y in ordered],
+        "episodes": [{k: v for k, v in e.items() if v is not None}
+                     for e in sorted(episodes, key=lambda e: e["start_date"])],
+        "participants": [
+            {**p, "years": sorted(p["years"])}
+            for p in sorted(participants, key=lambda p: (
+                p["country"], p["side"], not p["primary"]))
+        ],
+        "version": version,
+    }
+    for k, v in (("territory_name", territory_name), ("region", region),
+                 ("start_date", start_date), ("start_precision", start_precision),
+                 ("source", source)):
+        if v is not None and v != "":
+            out[k] = v
+    return out
+
+
+_TERRITORIAL_CHANGE_FIELDS = (
+    "month", "procedure", "gainer", "gainer_code", "gainer_name",
+    "loser", "loser_code", "loser_name", "entity_code", "area_km2",
+    "population", "whole_unit", "independence", "military_conflict",
+    "source",
+)
+
+
+def upsert_territorial_change(
+    *, change_id: int, year: int, version: str, **fields: Any,
+) -> dict[str, Any]:
+    """Build an UpsertTerritorialChange payload (v1): one change of the
+    Correlates of War Territorial Change data set. Every optional key of
+    the schema is a keyword; None is left out, False and 0 are kept."""
+    unknown = set(fields) - set(_TERRITORIAL_CHANGE_FIELDS)
+    if unknown:
+        raise TypeError(
+            f"upsert_territorial_change: unknown field(s) {sorted(unknown)}")
+    out: dict[str, Any] = {"change_id": int(change_id), "year": int(year),
+                           "version": version}
+    out.update({k: fields[k] for k in _TERRITORIAL_CHANGE_FIELDS
+                if fields.get(k) is not None})
+    return out
+
+
 def translate_authority_name(
     *,
     authority_id: str,
