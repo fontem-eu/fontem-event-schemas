@@ -1056,3 +1056,14 @@ def test_a_territorial_change_rejects(bad):
     payload.update(bad)
     with pytest.raises(EventValidationError):
         validate("UpsertTerritorialChange", 1, payload)
+
+
+def test_an_armed_conflict_takes_every_ucdp_precision_code():
+    """UCDP codes date precision 1 to 7; 7 is a start year it could not
+    establish, which release 26.1 has for eight conflict years."""
+    payload = _armed_conflict(start_precision=7, episodes=[
+        {"start_date": "1992-06-08", "start_precision": 7}])
+    validate("UpsertArmedConflict", 1, payload)
+    payload["start_precision"] = 8
+    with pytest.raises(EventValidationError):
+        validate("UpsertArmedConflict", 1, payload)

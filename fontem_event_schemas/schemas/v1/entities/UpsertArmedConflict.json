@@ -75,8 +75,8 @@
         "null"
       ],
       "minimum": 1,
-      "maximum": 5,
-      "description": "UCDP's precision of start_date: 1 exact day, 2 within a week, 3 within a month, 4 within a year, 5 unclear."
+      "maximum": 7,
+      "description": "UCDP's precision of the date (codebook 26.1, sections 4.3 and 4.4): 1 day, month and year precise; 2 day assigned, month and year precise; 3 day unknown, month (or a 30-day period) and year precise, the date being the period's last day; 4 month assigned, year precise; 5 day and month unknown, year precise; 6 year assigned, sources disagreeing; 7 year missing."
     },
     "years": {
       "type": "array",
@@ -134,7 +134,8 @@
           "start_precision": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 5
+            "maximum": 7,
+            "description": "Precision of start_date, coded as start_precision."
           },
           "end_date": {
             "type": [
@@ -150,7 +151,8 @@
               "null"
             ],
             "minimum": 1,
-            "maximum": 5
+            "maximum": 7,
+            "description": "Precision of end_date, coded as start_precision."
           }
         },
         "additionalProperties": false
