@@ -62,6 +62,8 @@ _CASES = [
      {"contract_key": "344226-2021", "ted_notice_id": "344226-2021",
       "title": "Roboty budowlane", "translations": {"en": "Construction works"},
       "source_lang_origin": "stated", "source_lang": "pl"}),
+    ("RetireContractNotice", builders.retire_contract_notice,
+     {"ted_notice_id": "2019/S 200-484950", "superseded_by": "484950-2019"}),
     ("TranslateDisclosureTitle", builders.translate_disclosure_title,
      {"system": "eu-cohesion", "disclosure_id": "Q7", "title": "Fondų fondas",
       "translations": {"en": "Fund of Funds"}, "source_lang_origin": "detected",

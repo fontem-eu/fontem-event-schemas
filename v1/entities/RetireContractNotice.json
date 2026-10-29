@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.fontem.eu/v1/entities/RetireContractNotice.json",
+  "title": "RetireContractNotice",
+  "description": "Take one notice out of the graph because the same TED publication is already held under another id, which stays. A sink removes the notice, and its contract with it when that leaves the contract with no notice; a contract that still has other notices is left as it is. Emitted on the retired notice's own IRI, after the upserts that made it, so a replay of the log ends without it. The case it exists for: the July 2026 backfill emitted pre-eForms notices under their Official Journal reference ('2019/S 200-484950'), the September rescan emitted the same notices under their publication number ('484950-2019'), and both became contracts.",
+  "type": "object",
+  "required": [
+    "ted_notice_id",
+    "superseded_by",
+    "reason"
+  ],
+  "properties": {
+    "ted_notice_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The notice to retire: UpsertContract.ted_notice_id as it was emitted."
+    },
+    "superseded_by": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The id the same publication is held under, which stays: a notice id, or the id of the contract that notice belongs to."
+    },
+    "reason": {
+      "type": "string",
+      "enum": [
+        "ojs_reference_twin"
+      ],
+      "description": "Why it is retired. 'ojs_reference_twin': ted_notice_id is an Official Journal reference, and superseded_by is the publication number of the same notice."
+    }
+  },
+  "additionalProperties": false
+}
