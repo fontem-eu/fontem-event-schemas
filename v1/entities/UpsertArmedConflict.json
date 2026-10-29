@@ -31,12 +31,12 @@
     "side_a": {
       "type": "string",
       "minLength": 1,
-      "description": "Primary party on side A in the newest year, as UCDP names it. Always a government ('Government of Russia (Soviet Union)')."
+      "description": "Primary party on side A in the newest year, as UCDP names it. Always a government ('Government of Russia (Soviet Union)'). Earlier years' names are in side_a_names."
     },
     "side_b": {
       "type": "string",
       "minLength": 1,
-      "description": "Primary party on side B in the newest year: a government in an interstate conflict, otherwise an armed group."
+      "description": "Primary party on side B in the newest year: a government in an interstate conflict, otherwise an armed group. Earlier years' are in side_b_names."
     },
     "incompatibility": {
       "type": "integer",
@@ -114,6 +114,24 @@
         ]
       },
       "description": "Per year, aligned with `years`: 1 extrasystemic, 2 interstate, 3 intrastate, 4 internationalized intrastate (another state's troops on a side)."
+    },
+    "side_a_names": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Per year, aligned with `years`: the primary party on side A as UCDP names it that year."
+    },
+    "side_b_names": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Per year, aligned with `years`: the primary party or parties on side B that year. Side B of an intrastate conflict is whichever armed groups fought that year, so it changes over a long episode: side_b names only the newest year's."
     },
     "episodes": {
       "type": "array",

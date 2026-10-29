@@ -22,6 +22,18 @@
     2,
     2
   ],
+  "side_a_names": [
+    "Government of Russia (Soviet Union)",
+    "Government of Russia (Soviet Union)",
+    "Government of Russia (Soviet Union)",
+    "Government of Russia (Soviet Union)"
+  ],
+  "side_b_names": [
+    "Government of Ukraine",
+    "Government of Ukraine",
+    "Government of Ukraine",
+    "Government of Ukraine"
+  ],
   "episodes": [
     {
       "start_date": "2022-02-24",

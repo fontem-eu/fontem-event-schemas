@@ -1067,3 +1067,13 @@ def test_an_armed_conflict_takes_every_ucdp_precision_code():
     payload["start_precision"] = 8
     with pytest.raises(EventValidationError):
         validate("UpsertArmedConflict", 1, payload)
+
+
+def test_an_armed_conflict_names_its_parties_year_by_year():
+    """Side B of a long intrastate episode is whoever fought that year:
+    the newest year's name alone would put 2024's armed group into 2008."""
+    payload = _armed_conflict(years={1992: (1, 3, "Government of Georgia", "Republic of South Ossetia"),
+                                     2008: (1, 4, "Government of Georgia", "Republic of South Ossetia")})
+    validate("UpsertArmedConflict", 1, payload)
+    assert payload["side_b_names"] == ["Republic of South Ossetia", "Republic of South Ossetia"]
+    assert "side_a_names" not in _armed_conflict()       # optional: two-tuples carry none

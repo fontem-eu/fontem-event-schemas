@@ -800,7 +800,7 @@ def upsert_armed_conflict(  # pylint: disable=too-many-arguments
     side_a: str,
     side_b: str,
     incompatibility: int,
-    years: Mapping[int, tuple[int, int]],
+    years: Mapping[int, tuple],
     episodes: list[dict[str, Any]],
     participants: list[dict[str, Any]],
     version: str,
@@ -813,10 +813,12 @@ def upsert_armed_conflict(  # pylint: disable=too-many-arguments
     """Build an UpsertArmedConflict payload (v1): one UCDP/PRIO conflict,
     every year and episode of the release.
 
-    ``years`` maps each year to its (intensity_level, type_of_conflict);
-    the payload's aligned per-year arrays are derived from it here, so
-    they cannot fall out of step. Participants and their years are
-    sorted, so a re-emit of an unchanged conflict is byte-identical.
+    ``years`` maps each year to its (intensity_level, type_of_conflict),
+    or (intensity_level, type_of_conflict, side_a, side_b) to carry the
+    year's party names too; the payload's aligned per-year arrays are
+    derived from it here, so they cannot fall out of step. Participants
+    and their years are sorted, so a re-emit of an unchanged conflict is
+    byte-identical.
     """
     ordered = sorted(years)
     out: dict[str, Any] = {
@@ -826,6 +828,9 @@ def upsert_armed_conflict(  # pylint: disable=too-many-arguments
         "years": ordered,
         "intensity_levels": [int(years[y][0]) for y in ordered],
         "conflict_types": [int(years[y][1]) for y in ordered],
+        **({"side_a_names": [years[y][2] for y in ordered],
+            "side_b_names": [years[y][3] for y in ordered]}
+           if all(len(years[y]) == 4 for y in ordered) else {}),
         "episodes": [{k: v for k, v in e.items() if v is not None}
                      for e in sorted(episodes, key=lambda e: e["start_date"])],
         "participants": [
