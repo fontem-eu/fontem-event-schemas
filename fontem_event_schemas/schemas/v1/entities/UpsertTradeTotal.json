@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.fontem.eu/v1/entities/UpsertTradeTotal.json",
+  "title": "UpsertTradeTotal",
+  "description": "One calendar year of goods trade between a reporting country and a partner in one direction, summed over every product: the UpsertTradeFlow events of that reporter, partner, flow and year added up, confidential buckets included. Identified by (reporter, partner, flow, year). It exists so that a question about all of a country's trade reads a few hundred rows a year instead of every heading: Germany trades some 190,000 heading-level flows a year. The producer derives it from the same rows as the flows and never from the source's own all-products line, which can differ by a few percent per pair. Like the flows, the event replaces the year whole; months not yet published are 0.",
+  "type": "object",
+  "required": [
+    "reporter",
+    "partner",
+    "flow",
+    "year",
+    "value_eur",
+    "quantity_kg",
+    "monthly_value_eur",
+    "monthly_quantity_kg"
+  ],
+  "properties": {
+    "reporter": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "description": "Reporting country, ISO 3166 alpha-3 — the graph's country convention ('HUN', 'DEU')."
+    },
+    "partner": {
+      "type": "string",
+      "pattern": "^[A-Z]{2,3}$",
+      "description": "Partner country or territory, alpha-3, or one of Eurostat's two-letter partner codes with no ISO equivalent (QS, QZ, XC, ...), as in UpsertTradeFlow."
+    },
+    "flow": {
+      "type": "string",
+      "enum": [
+        "import",
+        "export"
+      ]
+    },
+    "year": {
+      "type": "integer",
+      "minimum": 1988,
+      "maximum": 2100
+    },
+    "value_eur": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Sum of monthly_value_eur."
+    },
+    "quantity_kg": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Sum of monthly_quantity_kg."
+    },
+    "monthly_value_eur": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "number",
+        "minimum": 0
+      },
+      "description": "Statistical value in euro over every product, January first."
+    },
+    "monthly_quantity_kg": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "description": "Net mass in kilograms over every product, January first."
+    },
+    "source": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Publisher dataset, e.g. 'eurostat-comext'."
+    }
+  },
+  "additionalProperties": false
+}

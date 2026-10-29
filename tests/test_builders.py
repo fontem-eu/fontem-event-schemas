@@ -936,3 +936,36 @@ def test_a_trade_flow_the_schema_refuses(bad):
     payload.update(bad)
     with pytest.raises(EventValidationError):
         validate("UpsertTradeFlow", 1, payload)
+
+
+def _trade_total(**overrides):
+    kwargs = {"reporter": "DEU", "partner": "RUS", "flow": "export", "year": 2014,
+              "monthly_value_eur": [3016411908.334, 0.105] + [0] * 10,
+              "monthly_quantity_kg": [1210000000, 7] + [0] * 10,
+              "source": "eurostat-comext"}
+    kwargs.update(overrides)
+    return builders.upsert_trade_total(**kwargs)
+
+
+def test_a_trade_total_derives_its_annual_totals_from_the_months():
+    payload = _trade_total()
+    validate("UpsertTradeTotal", 1, payload)
+    assert payload["monthly_value_eur"][:2] == [3016411908.33, 0.1]
+    assert payload["value_eur"] == 3016411908.43
+    assert payload["quantity_kg"] == 1210000007
+    assert "product" not in payload
+
+
+@pytest.mark.parametrize("bad", [
+    {"product": "2709"},                         # a total is over every product
+    {"monthly_value_eur": [1.0] * 13},           # a year is twelve months
+    {"monthly_value_eur": [-1.0] + [0] * 11},    # offsets are not trade
+    {"flow": "transit"},                         # import or export only
+    {"reporter": "DE"},                          # alpha-3, the graph convention
+    {"year": 1987},                              # Comext's HS years start in 1988
+])
+def test_a_trade_total_the_schema_refuses(bad):
+    payload = _trade_total()
+    payload.update(bad)
+    with pytest.raises(EventValidationError):
+        validate("UpsertTradeTotal", 1, payload)

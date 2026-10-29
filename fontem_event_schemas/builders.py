@@ -762,6 +762,37 @@ def upsert_trade_flow(
     return out
 
 
+
+def upsert_trade_total(
+    *,
+    reporter: str,
+    partner: str,
+    flow: str,
+    year: int,
+    monthly_value_eur: list[float],
+    monthly_quantity_kg: list[int],
+    source: str | None = None,
+) -> dict[str, Any]:
+    """Build an UpsertTradeTotal payload (v1): a reporter's trade with one
+    partner in one direction for a year, over every product.
+
+    Shaped like ``upsert_trade_flow`` without the product, and like it
+    derives the annual totals from the months.
+    """
+    values = [round(float(v), 2) for v in monthly_value_eur]
+    quantities = [int(q) for q in monthly_quantity_kg]
+    out: dict[str, Any] = {
+        "reporter": reporter, "partner": partner,
+        "flow": flow, "year": int(year),
+        "value_eur": round(sum(values), 2),
+        "quantity_kg": sum(quantities),
+        "monthly_value_eur": values,
+        "monthly_quantity_kg": quantities,
+    }
+    if source:
+        out["source"] = source
+    return out
+
 def translate_authority_name(
     *,
     authority_id: str,
