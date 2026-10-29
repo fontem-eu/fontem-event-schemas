@@ -1077,3 +1077,20 @@ def test_an_armed_conflict_names_its_parties_year_by_year():
     validate("UpsertArmedConflict", 1, payload)
     assert payload["side_b_names"] == ["Republic of South Ossetia", "Republic of South Ossetia"]
     assert "side_a_names" not in _armed_conflict()       # optional: two-tuples carry none
+
+
+def test_retire_contract_notice_names_the_notice_and_what_stays():
+    payload = builders.retire_contract_notice(
+        ted_notice_id="2019/S 200-484950", superseded_by="484950-2019")
+    assert payload == {"ted_notice_id": "2019/S 200-484950",
+                       "superseded_by": "484950-2019",
+                       "reason": "ojs_reference_twin"}
+    validate("RetireContractNotice", 1, payload)
+
+
+def test_retire_contract_notice_takes_only_a_known_reason():
+    payload = builders.retire_contract_notice(
+        ted_notice_id="2019/S 200-484950", superseded_by="484950-2019",
+        reason="looked_odd")
+    with pytest.raises(EventValidationError):
+        validate("RetireContractNotice", 1, payload)
