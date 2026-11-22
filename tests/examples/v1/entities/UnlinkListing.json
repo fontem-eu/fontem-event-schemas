@@ -1,0 +1,8 @@
+{
+  "ticker": "B9Y",
+  "company_gmr_id": "cd4d1c19-4e75-5a8e-8fb8-3b2fdb315b8a",
+  "exchange": "GR",
+  "isin": "GB0002869419",
+  "reason": "isin_owned_by_other_lei",
+  "owner_leis": ["213800W7Q4V2ZI8LIW31"]
+}

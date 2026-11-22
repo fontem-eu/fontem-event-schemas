@@ -1094,3 +1094,24 @@ def test_retire_contract_notice_takes_only_a_known_reason():
         reason="looked_odd")
     with pytest.raises(EventValidationError):
         validate("RetireContractNotice", 1, payload)
+
+
+def test_unlink_listing_names_the_listing_as_its_upsert_did():
+    payload = builders.unlink_listing(
+        ticker="B9Y", company_gmr_id="cd4d1c19-4e75-5a8e-8fb8-3b2fdb315b8a",
+        exchange="GR", mic="", isin="GB0002869419",
+        owner_leis=["213800W7Q4V2ZI8LIW31"])
+    assert payload == {"ticker": "B9Y",
+                       "company_gmr_id": "cd4d1c19-4e75-5a8e-8fb8-3b2fdb315b8a",
+                       "exchange": "GR", "isin": "GB0002869419",
+                       "reason": "isin_owned_by_other_lei",
+                       "owner_leis": ["213800W7Q4V2ZI8LIW31"]}
+    validate("UnlinkListing", 1, payload)
+
+
+def test_unlink_listing_takes_only_a_known_reason():
+    payload = builders.unlink_listing(
+        ticker="B9Y", company_gmr_id="cd4d1c19-4e75-5a8e-8fb8-3b2fdb315b8a",
+        reason="looked_odd")
+    with pytest.raises(EventValidationError):
+        validate("UnlinkListing", 1, payload)
