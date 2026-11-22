@@ -166,6 +166,30 @@ def upsert_listing(
     return out
 
 
+def unlink_listing(  # pylint: disable=too-many-arguments
+    *,
+    ticker: str,
+    company_gmr_id: str,
+    exchange: str | None = None,
+    mic: str | None = None,
+    isin: str | None = None,
+    owner_leis: list[str] | None = None,
+    reason: str = "isin_owned_by_other_lei",
+) -> dict[str, Any]:
+    """Build an UnlinkListing payload (v1): withdraw ``company_gmr_id``'s
+    link to the Listing an UpsertListing with the same ticker, exchange,
+    mic and isin made. Emit it after the upserts that made the link."""
+    out: dict[str, Any] = {
+        "ticker": ticker, "company_gmr_id": company_gmr_id, "reason": reason,
+    }
+    for k, v in (("exchange", exchange), ("mic", mic), ("isin", isin)):
+        if v is not None and v != "":
+            out[k] = v
+    if owner_leis:
+        out["owner_leis"] = sorted(owner_leis)
+    return out
+
+
 def upsert_authority(
     *,
     authority_id: str,

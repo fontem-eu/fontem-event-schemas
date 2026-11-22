@@ -64,6 +64,7 @@ _EVENT_TYPE_CATEGORY: dict[str, str] = {
     "TranslateAuthorityName": "entities",
     "TranslateContractTitle": "entities",
     "RetireContractNotice":   "entities",
+    "UnlinkListing":          "entities",
     "TranslateDisclosureTitle": "entities",
     "TranslateDisclosureText": "entities",
     "SummarizeDisclosureText": "entities",

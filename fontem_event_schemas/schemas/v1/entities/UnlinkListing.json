@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.fontem.eu/v1/entities/UnlinkListing.json",
+  "title": "UnlinkListing",
+  "description": "Withdraw one company's link to one Listing: the LISTED_AS edge an UpsertListing made. The Listing itself and every other company's link to it stay; a Listing no company holds any more is deactivated. The Listing is named by the same fields an UpsertListing names it by (ticker, and mic, exchange or isin for its venue), so a sink finds it the way it keyed it. Emitted after the upserts that made the link, so a replay of the log ends without it. The case it exists for: load_openfigi linked companies to other issuers' instruments (Bouygues to Big Yellow's B9Y, Costain to Costco's COST) by reading back ISINs that the graph had attached to the wrong company.",
+  "type": "object",
+  "required": [
+    "ticker",
+    "company_gmr_id",
+    "reason"
+  ],
+  "properties": {
+    "ticker": {
+      "type": "string",
+      "minLength": 1,
+      "description": "UpsertListing.ticker of the Listing, as it was emitted."
+    },
+    "company_gmr_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "The company whose link is withdrawn."
+    },
+    "exchange": {
+      "type": ["string", "null"],
+      "description": "UpsertListing.exchange of the Listing, as it was emitted."
+    },
+    "mic": {
+      "type": ["string", "null"],
+      "minLength": 4,
+      "maxLength": 4,
+      "description": "UpsertListing.mic of the Listing, as it was emitted."
+    },
+    "isin": {
+      "type": ["string", "null"],
+      "minLength": 12,
+      "maxLength": 12,
+      "description": "The Listing's ISIN: the evidence for reason 'isin_owned_by_other_lei'."
+    },
+    "reason": {
+      "type": "string",
+      "enum": [
+        "isin_owned_by_other_lei"
+      ],
+      "description": "Why the link is withdrawn. 'isin_owned_by_other_lei': GLEIF's ISIN-to-LEI file assigns the Listing's ISIN to owner_leis, and the company's LEI is not one of them."
+    },
+    "owner_leis": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 20,
+        "maxLength": 20
+      },
+      "description": "The LEIs GLEIF assigns the ISIN to."
+    }
+  },
+  "additionalProperties": false
+}
