@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.fontem.eu/v1/entities/MapVenueCodes.json",
+  "title": "MapVenueCodes",
+  "description": "What other systems call a trading venue (an UpsertVenue, keyed by MIC), derived from those systems' own answers rather than typed in. openfigi_codes: the OpenFIGI/Bloomberg exchange codes OpenFIGI gives instruments it places on this MIC (asked with its micCode filter). yahoo_exchange and yahoo_suffix: the exchange and symbol suffix Yahoo Finance gives this venue's listings (asked by ticker, kept only where the company name agrees). A Listing carrying one of the codes is a listing on this venue, and its Yahoo symbol is its ticker plus the suffix. Every field is stated each time: null or an empty list means no answer agreed, and replaces an earlier one. The counts say how much each answer rests on.",
+  "type": "object",
+  "required": [
+    "mic",
+    "openfigi_codes",
+    "yahoo_exchange",
+    "yahoo_suffix"
+  ],
+  "properties": {
+    "mic": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]{4}$",
+      "description": "The venue: UpsertVenue.mic."
+    },
+    "openfigi_codes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "description": "OpenFIGI exchCode values for this MIC, sorted."
+    },
+    "openfigi_probes": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Instruments OpenFIGI was asked about at this MIC."
+    },
+    "openfigi_answers": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Of those, the ones OpenFIGI placed on the MIC."
+    },
+    "yahoo_exchange": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "description": "Yahoo Finance's exchange code for the venue, e.g. 'LIS'."
+    },
+    "yahoo_suffix": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The suffix Yahoo Finance appends to the venue's tickers, without the dot, e.g. 'LS'; '' where Yahoo writes the bare ticker (US venues)."
+    },
+    "yahoo_probes": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The venue's listings Yahoo Finance was asked about."
+    },
+    "yahoo_agreeing": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Of those, the ones whose quote gave yahoo_exchange and yahoo_suffix."
+    },
+    "mapped_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "The day the answers were collected."
+    }
+  },
+  "additionalProperties": false
+}

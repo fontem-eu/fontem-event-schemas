@@ -1141,3 +1141,20 @@ def test_upsert_venue_refuses_a_field_it_does_not_know():
 def test_upsert_venue_takes_only_an_iso_status():
     with pytest.raises(EventValidationError):
         validate("UpsertVenue", 1, {**_xlis(), "status": "DELETED"})
+
+
+def test_map_venue_codes_states_every_answer_even_none():
+    payload = builders.map_venue_codes(
+        mic="XNAS", openfigi_codes=["UW", "UQ", "UW"], yahoo_exchange="",
+        yahoo_suffix=None, openfigi_probes=5, openfigi_answers=4)
+    assert payload == {"mic": "XNAS", "openfigi_codes": ["UQ", "UW"],
+                       "yahoo_exchange": None, "yahoo_suffix": None,
+                       "openfigi_probes": 5, "openfigi_answers": 4}
+    validate("MapVenueCodes", 1, payload)
+
+
+def test_map_venue_codes_keeps_the_bare_suffix():
+    payload = builders.map_venue_codes(
+        mic="XNYS", openfigi_codes=["UN"], yahoo_exchange="NYQ", yahoo_suffix="")
+    assert payload["yahoo_suffix"] == ""
+    validate("MapVenueCodes", 1, payload)

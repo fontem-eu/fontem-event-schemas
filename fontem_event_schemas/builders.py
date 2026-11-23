@@ -216,6 +216,29 @@ def upsert_venue(
     return out
 
 
+def map_venue_codes(  # pylint: disable=too-many-arguments
+    *, mic: str, openfigi_codes, yahoo_exchange: str | None,
+    yahoo_suffix: str | None, openfigi_probes: int | None = None,
+    openfigi_answers: int | None = None, yahoo_probes: int | None = None,
+    yahoo_agreeing: int | None = None, mapped_at: str | None = None,
+) -> dict[str, Any]:
+    """Build a MapVenueCodes payload (v1). The three answers are always
+    present (null / empty when none agreed) so a later mapping replaces an
+    earlier one; codes are de-duplicated and sorted."""
+    out: dict[str, Any] = {
+        "mic": mic, "openfigi_codes": sorted(set(openfigi_codes)),
+        "yahoo_exchange": yahoo_exchange or None,
+        "yahoo_suffix": yahoo_suffix,
+    }
+    for k, v in (("openfigi_probes", openfigi_probes),
+                 ("openfigi_answers", openfigi_answers),
+                 ("yahoo_probes", yahoo_probes),
+                 ("yahoo_agreeing", yahoo_agreeing), ("mapped_at", mapped_at)):
+        if v is not None:
+            out[k] = v
+    return out
+
+
 def upsert_authority(
     *,
     authority_id: str,
