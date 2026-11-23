@@ -1158,3 +1158,11 @@ def test_map_venue_codes_keeps_the_bare_suffix():
         mic="XNYS", openfigi_codes=["UN"], yahoo_exchange="NYQ", yahoo_suffix="")
     assert payload["yahoo_suffix"] == ""
     validate("MapVenueCodes", 1, payload)
+
+
+def test_map_venue_codes_carries_the_venue_s_share_of_its_country_s_homes():
+    payload = builders.map_venue_codes(
+        mic="XETR", openfigi_codes=["GY"], yahoo_exchange="GER", yahoo_suffix="DE",
+        yahoo_home_share=0.875, yahoo_home_probes=8)
+    assert (payload["yahoo_home_share"], payload["yahoo_home_probes"]) == (0.875, 8)
+    validate("MapVenueCodes", 1, payload)
