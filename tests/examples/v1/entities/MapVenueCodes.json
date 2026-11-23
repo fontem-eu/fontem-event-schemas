@@ -1,0 +1,13 @@
+{
+  "mic": "XLIS",
+  "openfigi_codes": [
+    "PL"
+  ],
+  "openfigi_probes": 5,
+  "openfigi_answers": 5,
+  "yahoo_exchange": "LIS",
+  "yahoo_suffix": "LS",
+  "yahoo_probes": 8,
+  "yahoo_agreeing": 7,
+  "mapped_at": "2026-11-23"
+}
