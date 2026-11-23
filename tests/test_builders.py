@@ -1115,3 +1115,29 @@ def test_unlink_listing_takes_only_a_known_reason():
         reason="looked_odd")
     with pytest.raises(EventValidationError):
         validate("UnlinkListing", 1, payload)
+
+
+def _xlis(**extra):
+    return builders.upsert_venue(
+        mic="XLIS", operating_mic="XLIS", level="OPRT",
+        name="EURONEXT - EURONEXT LISBON", status="ACTIVE",
+        market_category="RMKT", country_iso2="PT", country="PRT", acronym="",
+        **extra)
+
+
+def test_upsert_venue_drops_blank_fields():
+    payload = _xlis()
+    assert payload == {"mic": "XLIS", "operating_mic": "XLIS", "level": "OPRT",
+                       "name": "EURONEXT - EURONEXT LISBON", "status": "ACTIVE",
+                       "market_category": "RMKT", "country_iso2": "PT", "country": "PRT"}
+    validate("UpsertVenue", 1, payload)
+
+
+def test_upsert_venue_refuses_a_field_it_does_not_know():
+    with pytest.raises(TypeError):
+        _xlis(yahoo_suffix="LS")
+
+
+def test_upsert_venue_takes_only_an_iso_status():
+    with pytest.raises(EventValidationError):
+        validate("UpsertVenue", 1, {**_xlis(), "status": "DELETED"})

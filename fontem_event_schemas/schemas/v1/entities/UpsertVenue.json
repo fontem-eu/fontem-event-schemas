@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.fontem.eu/v1/entities/UpsertVenue.json",
+  "title": "UpsertVenue",
+  "description": "One trading venue as the ISO 10383 Market Identifier Code (MIC) list publishes it: an exchange, a trading platform or a segment of one, identified by its MIC. A Listing names its venue by MIC, or by an OpenFIGI/Bloomberg exchange code that maps to one, so a company's venues are read through its listings. The ISO list is published monthly; a venue that leaves it is not deleted but keeps its last record with status EXPIRED and an expiry date.",
+  "type": "object",
+  "required": [
+    "mic",
+    "operating_mic",
+    "level",
+    "name",
+    "status"
+  ],
+  "properties": {
+    "mic": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]{4}$",
+      "description": "The venue's MIC (ISO 10383 'MIC')."
+    },
+    "operating_mic": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]{4}$",
+      "description": "The MIC of the entity operating the venue ('OPERATING MIC'); equals mic for an operating MIC."
+    },
+    "level": {
+      "type": "string",
+      "enum": [
+        "OPRT",
+        "SGMT"
+      ],
+      "description": "'OPRT': an operating MIC, the venue as a whole. 'SGMT': a segment of the operating MIC's venue (ISO 10383 'OPRT/SGMT')."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "'MARKET NAME-INSTITUTION DESCRIPTION', as published (upper case)."
+    },
+    "operator_name": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "'LEGAL ENTITY NAME' of the operator."
+    },
+    "operator_lei": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Z0-9]{20}$",
+      "description": "'LEI' of the operator."
+    },
+    "market_category": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "'MARKET CATEGORY CODE', e.g. 'RMKT' (regulated market), 'MLTF' (multilateral trading facility), 'OTFS' (organised trading facility), 'SINT' (systematic internaliser), 'APPA' (approved publication arrangement), 'NSPD' (not specified)."
+    },
+    "acronym": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "'ACRONYM', e.g. 'LSE'."
+    },
+    "country_iso2": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Z]{2}$",
+      "description": "'ISO COUNTRY CODE (ISO 3166)', as published: the venue's alpha-2 code, 'ZZ' where it has no country."
+    },
+    "country": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Z]{3}$",
+      "description": "The same country as ISO 3166 alpha-3, the code the graph's companies and countries carry. Absent where country_iso2 has none."
+    },
+    "city": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "'CITY'."
+    },
+    "website": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "'WEBSITE', as published (no scheme)."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "ACTIVE",
+        "UPDATED",
+        "EXPIRED"
+      ],
+      "description": "'STATUS': ACTIVE, UPDATED (changed in the latest publication) or EXPIRED (no longer valid; see expires)."
+    },
+    "created": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "'CREATION DATE'."
+    },
+    "updated": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "'LAST UPDATE DATE'."
+    },
+    "validated": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "'LAST VALIDATION DATE'."
+    },
+    "expires": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "'EXPIRY DATE'."
+    },
+    "comments": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "'COMMENTS', as published."
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Where the record came from: the URL of the ISO 10383 file it was read from."
+    }
+  },
+  "additionalProperties": false
+}

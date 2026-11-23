@@ -190,6 +190,32 @@ def unlink_listing(  # pylint: disable=too-many-arguments
     return out
 
 
+_VENUE_FIELDS = (
+    "operator_name", "operator_lei", "market_category", "acronym",
+    "country_iso2", "country", "city", "website", "created", "updated",
+    "validated", "expires", "comments", "source",
+)
+
+
+def upsert_venue(
+    *, mic: str, operating_mic: str, level: str, name: str, status: str,
+    **fields: Any,
+) -> dict[str, Any]:
+    """Build an UpsertVenue payload (v1): one ISO 10383 MIC record. Blank
+    optional fields are dropped; an unknown field is a TypeError, not a
+    payload the schema would reject later."""
+    unknown = set(fields) - set(_VENUE_FIELDS)
+    if unknown:
+        raise TypeError(f"upsert_venue: unknown fields {sorted(unknown)}")
+    out: dict[str, Any] = {"mic": mic, "operating_mic": operating_mic,
+                           "level": level, "name": name, "status": status}
+    for k in _VENUE_FIELDS:
+        v = fields.get(k)
+        if v is not None and v != "":
+            out[k] = v
+    return out
+
+
 def upsert_authority(
     *,
     authority_id: str,

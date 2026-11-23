@@ -1,0 +1,18 @@
+{
+  "mic": "XLIS",
+  "operating_mic": "XLIS",
+  "level": "OPRT",
+  "name": "EURONEXT - EURONEXT LISBON",
+  "operator_name": "EURONEXT LISBON - SOCIEDADE GESTORA DE MERCADOS REGULAMENTADOS S.A.",
+  "operator_lei": "529900K0OK4J5I7A5V66",
+  "market_category": "RMKT",
+  "country_iso2": "PT",
+  "country": "PRT",
+  "city": "LISBON",
+  "website": "WWW.EURONEXT.COM",
+  "status": "ACTIVE",
+  "created": "2005-06-27",
+  "updated": "2023-04-24",
+  "validated": "2023-04-24",
+  "source": "https://www.iso20022.org/sites/default/files/ISO10383_MIC/ISO10383_MIC.csv"
+}
