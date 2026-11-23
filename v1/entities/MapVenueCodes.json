@@ -64,6 +64,17 @@
       "type": "string",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
       "description": "The day the answers were collected."
+    },
+    "yahoo_home_share": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Of the venue's own country's companies asked about by ISIN, the share Yahoo Finance answers with a quote on this venue: Yahoo's search by ISIN gives one quote, the company's main one. The country's home venue has the largest share (Xetra for German shares, not Berlin). Absent where Yahoo was not asked or the venue has no Yahoo exchange; a sink clears an earlier share then."
+    },
+    "yahoo_home_probes": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The country's companies Yahoo Finance was asked about by ISIN."
     }
   },
   "additionalProperties": false

@@ -9,5 +9,7 @@
   "yahoo_suffix": "LS",
   "yahoo_probes": 8,
   "yahoo_agreeing": 7,
-  "mapped_at": "2026-11-23"
+  "mapped_at": "2026-11-23",
+  "yahoo_home_share": 1.0,
+  "yahoo_home_probes": 8
 }
