@@ -75,6 +75,15 @@
       "type": "integer",
       "minimum": 0,
       "description": "The country's companies Yahoo Finance was asked about by ISIN."
+    },
+    "yahoo_codes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "description": "Of openfigi_codes, the ones whose listings' tickers Yahoo Finance quotes with the venue's suffix (their sampled listings were found there). A listing under another of the venue's codes is on the venue but its ticker is not Yahoo's (OpenFIGI's currency lines: SHELUSD on London), so it has no Yahoo symbol. Absent or empty: none confirmed; a sink clears an earlier list then."
     }
   },
   "additionalProperties": false

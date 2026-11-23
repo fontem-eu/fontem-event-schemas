@@ -1166,3 +1166,13 @@ def test_map_venue_codes_carries_the_venue_s_share_of_its_country_s_homes():
         yahoo_home_share=0.875, yahoo_home_probes=8)
     assert (payload["yahoo_home_share"], payload["yahoo_home_probes"]) == (0.875, 8)
     validate("MapVenueCodes", 1, payload)
+
+
+def test_map_venue_codes_names_the_codes_yahoo_quotes():
+    payload = builders.map_venue_codes(
+        mic="XLON", openfigi_codes=["E1", "LN", "XL"], yahoo_exchange="LSE",
+        yahoo_suffix="L", yahoo_codes=["LN", "LN"])
+    assert payload["yahoo_codes"] == ["LN"]
+    validate("MapVenueCodes", 1, payload)
+    assert "yahoo_codes" not in builders.map_venue_codes(
+        mic="TQEX", openfigi_codes=["T1"], yahoo_exchange=None, yahoo_suffix=None)

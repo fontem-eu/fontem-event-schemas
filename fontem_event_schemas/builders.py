@@ -222,6 +222,7 @@ def map_venue_codes(  # pylint: disable=too-many-arguments
     openfigi_answers: int | None = None, yahoo_probes: int | None = None,
     yahoo_agreeing: int | None = None, mapped_at: str | None = None,
     yahoo_home_share: float | None = None, yahoo_home_probes: int | None = None,
+    yahoo_codes=None,
 ) -> dict[str, Any]:
     """Build a MapVenueCodes payload (v1). The three answers are always
     present (null / empty when none agreed) so a later mapping replaces an
@@ -231,6 +232,8 @@ def map_venue_codes(  # pylint: disable=too-many-arguments
         "yahoo_exchange": yahoo_exchange or None,
         "yahoo_suffix": yahoo_suffix,
     }
+    if yahoo_codes:
+        out["yahoo_codes"] = sorted(set(yahoo_codes))
     for k, v in (("yahoo_home_share", yahoo_home_share),
                  ("openfigi_probes", openfigi_probes),
                  ("openfigi_answers", openfigi_answers),
