@@ -49,19 +49,23 @@ def upsert_filing(
     year: int,
     source: str,
     filing_date: str | None = None,
+    currency: str | None = None,
     **financials: float | None,
 ) -> dict[str, Any]:
     """Build an UpsertFiling payload (v1).
 
-    ``financials`` accepts any of the optional numeric Filing
-    fields (revenue, net_income, …); None/missing values are
-    dropped so the JSON stays compact and schema-clean.
+    ``currency`` is the ISO 4217 code the amounts are in. ``financials``
+    accepts any of the optional numeric Filing fields (revenue,
+    net_income, …); None/missing values are dropped so the JSON stays
+    compact and schema-clean.
     """
     out: dict[str, Any] = {
         "gmr_id": gmr_id, "year": year, "source": source,
     }
     if filing_date:
         out["filing_date"] = filing_date
+    if currency:
+        out["currency"] = currency
     for k, v in financials.items():
         if v is not None:
             out[k] = float(v)

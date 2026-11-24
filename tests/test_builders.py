@@ -1176,3 +1176,22 @@ def test_map_venue_codes_names_the_codes_yahoo_quotes():
     validate("MapVenueCodes", 1, payload)
     assert "yahoo_codes" not in builders.map_venue_codes(
         mic="TQEX", openfigi_codes=["T1"], yahoo_exchange=None, yahoo_suffix=None)
+
+
+def test_upsert_filing_carries_its_currency():
+    """The amounts' currency travels with them."""
+    payload = builders.upsert_filing(
+        gmr_id="9d2d9b38-844e-57dc-b350-30241dab71d0", year=2022, source="esef",
+        currency="EUR", revenue=3_806e6)
+    assert payload["currency"] == "EUR"
+    assert payload["revenue"] == 3_806e6
+    validate("UpsertFiling", 1, payload)
+
+
+def test_upsert_filing_rejects_a_currency_that_is_not_an_iso_code():
+    """A price code like GBp (pence) is no filing currency."""
+    payload = builders.upsert_filing(
+        gmr_id="9d2d9b38-844e-57dc-b350-30241dab71d0", year=2022, source="esef",
+        currency="GBp")
+    with pytest.raises(EventValidationError):
+        validate("UpsertFiling", 1, payload)
