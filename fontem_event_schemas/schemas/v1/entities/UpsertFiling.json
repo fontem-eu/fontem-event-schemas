@@ -10,6 +10,7 @@
     "year":    { "type": "integer", "minimum": 1900, "maximum": 2100 },
     "source":  { "type": "string", "enum": ["edgar", "esef", "gleif"] },
     "filing_date": { "type": "string", "format": "date" },
+    "currency":    { "type": ["string", "null"], "pattern": "^[A-Z]{3}$", "description": "ISO 4217 code of the currency the filing's amounts are in, as its own units say (ESEF iso4217:EUR, EDGAR companyfacts USD); eps is in this currency per share. Amounts the filing gives in another currency are left out. Absent when the source did not say." },
     "revenue":              { "type": ["number", "null"] },
     "gross_profit":         { "type": ["number", "null"] },
     "operating_income":     { "type": ["number", "null"] },
