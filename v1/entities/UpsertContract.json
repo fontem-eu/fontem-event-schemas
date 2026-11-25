@@ -2,10 +2,26 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.fontem.eu/v1/entities/UpsertContract.json",
   "title": "UpsertContract",
-  "description": "A public procurement contract — primarily TED (EU Tenders Electronic Daily) award notices. Linked to its contracting Authority via authority_id and to the awarded Company (vendor) via company_gmr_id. Sinks materialise AWARDED (Authority→Contract) and AWARDED_TO (Contract→Company) edges from those keys. One event per notice; contract-modification (can-modif) notices are separate events linked to their award via procedure_id / contract_key.",
+  "description": "A public procurement contract — primarily TED (EU Tenders Electronic Daily) award notices. Linked to its contracting Authority via authority_id and to the awarded Company (vendor) via company_gmr_id. Sinks materialise AWARDED (Authority→Contract) and AWARDED_TO (Contract→Company) edges from those keys. One event per notice; contract-modification (can-modif) notices are separate events linked to their award via procedure_id / contract_key. A contract from a national register carries `source` (\"base-pt\": Portugal's BASE) and its own `source_id` instead of a TED notice id; it has no notice and no modification chain.",
   "type": "object",
-  "required": [
-    "ted_notice_id"
+  "anyOf": [
+    {
+      "required": [
+        "ted_notice_id"
+      ]
+    },
+    {
+      "required": [
+        "source",
+        "source_id",
+        "contract_key"
+      ],
+      "properties": {
+        "source": {
+          "const": "base-pt"
+        }
+      }
+    }
   ],
   "properties": {
     "ted_notice_id": {
@@ -603,6 +619,95 @@
         "null"
       ],
       "description": "Set when monetary fields were rescaled /1000 at load time to undo a national gateway's milli-euro fixed-point leak. 'ratio' = sibling-estimate evidence; 'country_prior' = whole-notice heuristic."
+    },
+    "source": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "ted",
+        "base-pt",
+        null
+      ],
+      "description": "Where the contract was published. Absent or \"ted\": a TED notice (ted_notice_id required). \"base-pt\": Portugal's BASE register (IMPIC, dados.gov.pt bulk files); source_id and contract_key required, contract_key = \"base-pt:<source_id>\"."
+    },
+    "source_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The publisher's own contract id (BASE idcontrato)."
+    },
+    "source_procedure_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The publisher's procedure id grouping the contracts (lots) of one procedure (BASE idprocedimento). TED procedures are matched against BASE procedures on it."
+    },
+    "signed_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Date the contract was signed, YYYY-MM-DD (BASE dataCelebracaoContrato)."
+    },
+    "decision_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Date of the award decision, YYYY-MM-DD (BASE dataDecisaoAdjudicacao)."
+    },
+    "contract_type": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "What is bought, as the publisher names it (BASE tipoContrato, e.g. \"Aquisição de serviços\")."
+    },
+    "procedure_type_raw": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The procedure as the publisher names it (BASE tipoprocedimento, e.g. \"Ajuste Direto Regime Geral\"), beside the normalised procedure_type."
+    },
+    "base_price_eur": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "The procedure's base (reserve) price in EUR (BASE precoBaseProcedimento) — a ceiling, never spend."
+    },
+    "effective_price_eur": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "What the contract finally cost in EUR, when the register reports it closed (BASE PrecoTotalEfetivo)."
+    },
+    "contract_status": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The register's state of the contract (BASE estadoContrato)."
+    },
+    "notice_reference": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The national gazette notice that opened the procedure (BASE nAnuncio, Diário da República)."
+    },
+    "execution_days": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "Contract duration in days (BASE prazoExecucao)."
     }
   },
   "additionalProperties": false

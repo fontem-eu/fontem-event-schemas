@@ -417,7 +417,7 @@ def withheld_supplier(
 
 def upsert_contract(  # pylint: disable=too-many-arguments,too-many-positional-arguments,too-many-locals
     *,
-    ted_notice_id: str,
+    ted_notice_id: str | None = None,
     ted_publication_number: str | None = None,
     title: str | None = None,
     title_lang: str | None = None,
@@ -481,6 +481,18 @@ def upsert_contract(  # pylint: disable=too-many-arguments,too-many-positional-a
     parties: list[dict[str, Any]] | None = None,
     suppliers_withheld: list[dict[str, Any]] | None = None,
     cleaning_rules: list[str] | None = None,
+    source: str | None = None,
+    source_id: str | None = None,
+    source_procedure_id: str | None = None,
+    signed_date: str | None = None,
+    decision_date: str | None = None,
+    contract_type: str | None = None,
+    procedure_type_raw: str | None = None,
+    base_price_eur: float | None = None,
+    effective_price_eur: float | None = None,
+    contract_status: str | None = None,
+    notice_reference: str | None = None,
+    execution_days: int | None = None,
 ) -> dict[str, Any]:
     """Build an UpsertContract payload (v1).
 
@@ -587,8 +599,23 @@ def upsert_contract(  # pylint: disable=too-many-arguments,too-many-positional-a
     re-estimate (BT-660), ``framework_duration_months`` the validity
     (BT-36) and ``framework_max_operators`` how many operators the
     framework admits (BT-113).
+
+    Register contracts (``source="base-pt"``: Portugal's BASE). They have no
+    TED notice: ``source_id`` is the register's contract id and
+    ``contract_key`` must be ``"base-pt:<source_id>"``; the schema requires
+    either ``ted_notice_id`` or those three. ``source_procedure_id`` groups
+    the contracts (lots) of one procedure — the unit matched against a TED
+    procedure. ``signed_date`` / ``decision_date`` are the signing and award
+    decision dates (YYYY-MM-DD), ``contract_type`` and ``procedure_type_raw``
+    the register's own wording, ``base_price_eur`` the procedure's base
+    price (a ceiling, never spend), ``effective_price_eur`` what a closed
+    contract finally cost, ``contract_status`` the register's state,
+    ``notice_reference`` the national gazette notice and ``execution_days``
+    the duration.
     """
-    out: dict[str, Any] = {"ted_notice_id": ted_notice_id}
+    out: dict[str, Any] = {}
+    if ted_notice_id is not None:
+        out["ted_notice_id"] = ted_notice_id
     for k, v in (
         ("ted_publication_number", ted_publication_number),
         ("title", title), ("title_lang", title_lang),
@@ -648,6 +675,18 @@ def upsert_contract(  # pylint: disable=too-many-arguments,too-many-positional-a
         ("award_ingested", award_ingested),
         ("parties", parties),
         ("suppliers_withheld", suppliers_withheld),
+        ("source", source),
+        ("source_id", source_id),
+        ("source_procedure_id", source_procedure_id),
+        ("signed_date", signed_date),
+        ("decision_date", decision_date),
+        ("contract_type", contract_type),
+        ("procedure_type_raw", procedure_type_raw),
+        ("base_price_eur", base_price_eur),
+        ("effective_price_eur", effective_price_eur),
+        ("contract_status", contract_status),
+        ("notice_reference", notice_reference),
+        ("execution_days", execution_days),
     ):
         if v is not None and v != "":
             out[k] = v
