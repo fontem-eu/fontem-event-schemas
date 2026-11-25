@@ -8,7 +8,7 @@ corresponding JSON Schema.
 from __future__ import annotations
 
 import re
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 
 def upsert_sanctioned_entity(
@@ -118,6 +118,37 @@ def upsert_company(
                 out["aliases"] = list(v)
         elif v is not None and v != "":
             out[k] = v
+    return out
+
+
+def upsert_person(
+    *,
+    gmr_id: str,
+    name: str,
+    first_name: str | None = None,
+    last_name: str | None = None,
+    aliases: "Sequence[str] | None" = None,
+    nationality: str | None = None,
+    country: str | None = None,
+    birth_date: str | None = None,
+    id_number: str | None = None,
+    source_dataset: str | None = None,
+    ftm_id: str | None = None,
+) -> dict[str, Any]:
+    """Build an UpsertPerson payload (v1): a natural person a national
+    company register names. None/"" values drop out; `aliases` is emitted
+    only when non-empty."""
+    out: dict[str, Any] = {"gmr_id": gmr_id, "name": name}
+    for k, v in (
+        ("first_name", first_name), ("last_name", last_name),
+        ("nationality", nationality), ("country", country),
+        ("birth_date", birth_date), ("id_number", id_number),
+        ("source_dataset", source_dataset), ("ftm_id", ftm_id),
+    ):
+        if v is not None and v != "":
+            out[k] = v
+    if aliases:
+        out["aliases"] = list(aliases)
     return out
 
 

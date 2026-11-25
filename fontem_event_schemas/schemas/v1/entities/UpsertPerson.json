@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.fontem.eu/v1/entities/UpsertPerson.json",
+  "title": "UpsertPerson",
+  "description": "A natural person named by a national company register (an owner, director or representative of a company), as the register publishes them. The Neo4j sink MERGEs a :Person node on gmr_id. The id is minted from the register record (dataset + FollowTheMoney id): the same person in two registers is two nodes until a rule links them. Loaded by the owner's decision of 2026-11-25 (Zucman Z2).",
+  "type": "object",
+  "required": [
+    "gmr_id",
+    "name"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "gmr_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "UUID5 of the register record (gmr_id.from_ftm(dataset, ftm_id))."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The name as the register writes it."
+    },
+    "first_name": {
+      "type": "string"
+    },
+    "last_name": {
+      "type": "string"
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Other spellings the register gives, verbatim."
+    },
+    "nationality": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "description": "ISO 3166-1 alpha-3."
+    },
+    "country": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "description": "Country of residence, ISO 3166-1 alpha-3."
+    },
+    "birth_date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$",
+      "description": "As precise as the register gives it: YYYY, YYYY-MM or YYYY-MM-DD."
+    },
+    "id_number": {
+      "type": "string",
+      "description": "The personal identifier exactly as the register publishes it (Latvia masks it: ddmmyy-*****)."
+    },
+    "source_dataset": {
+      "type": "string",
+      "description": "The register's dataset name, e.g. lv_business_register."
+    },
+    "ftm_id": {
+      "type": "string",
+      "description": "The register record's FollowTheMoney id."
+    }
+  }
+}
