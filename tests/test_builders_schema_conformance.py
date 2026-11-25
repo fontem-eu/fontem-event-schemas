@@ -101,6 +101,11 @@ _CASES = [
       "reason": "different registration numbers"}),
     ("UpsertFrameworkAgreement", builders.upsert_framework_agreement,
      {"framework_id": "afc0e4f6-c140-435b-8f60-b1bf37e6860e"}),
+    ("UpsertPerson", builders.upsert_person,
+     {"gmr_id": "3f1c1f0e-8a8e-5c55-9b7f-0d6f1b2b7a10", "name": "Mārtiņš Balodis",
+      "first_name": "Mārtiņš", "last_name": "Balodis", "nationality": "LVA",
+      "country": "LVA", "id_number": "270389-*****", "source_dataset": "lv_business_register",
+      "ftm_id": "lv-00003dc2039bb49acba36b9bcc0b9fe288faf562", "aliases": ["Balodis Mārtiņš"]}),
 ]
 
 

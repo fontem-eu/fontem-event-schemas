@@ -1195,3 +1195,41 @@ def test_upsert_filing_rejects_a_currency_that_is_not_an_iso_code():
         currency="GBp")
     with pytest.raises(EventValidationError):
         validate("UpsertFiling", 1, payload)
+
+
+# ── UpsertPerson (national registers, Zucman Z2) ──────────────────────
+
+def _person(**kw):
+    base = {"gmr_id": "3f1c1f0e-8a8e-5c55-9b7f-0d6f1b2b7a10", "name": "Tatarčuka Jeļena",
+            "source_dataset": "lv_business_register",
+            "ftm_id": "lv-000085c1fe2822c68463368153459561c1f1f52a"}
+    return builders.upsert_person(**{**base, **kw})
+
+
+def test_upsert_person_validates_and_omits_unset():
+    out = _person(first_name=None, last_name="", aliases=[])
+    validate("UpsertPerson", 1, out)
+    assert "first_name" not in out and "last_name" not in out and "aliases" not in out
+
+
+@pytest.mark.parametrize("birth_date", ["1980", "1980-03", "1980-03-27"])
+def test_upsert_person_takes_a_partial_birth_date(birth_date):
+    validate("UpsertPerson", 1, _person(birth_date=birth_date))
+
+
+@pytest.mark.parametrize("bad", [
+    {"birth_date": "27.03.1980"},     # not ISO
+    {"country": "lv"},                # alpha-3 only
+    {"nationality": "Latvia"},
+])
+def test_upsert_person_rejects_malformed_fields(bad):
+    with pytest.raises(EventValidationError):
+        validate("UpsertPerson", 1, _person(**bad))
+
+
+@pytest.mark.parametrize("missing", ["gmr_id", "name"])
+def test_upsert_person_requires_an_id_and_a_name(missing):
+    payload = _person()
+    payload.pop(missing)
+    with pytest.raises(EventValidationError):
+        validate("UpsertPerson", 1, payload)
