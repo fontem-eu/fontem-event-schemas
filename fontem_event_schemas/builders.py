@@ -80,7 +80,7 @@ COMPANY_IDENTITY_FIELDS = (
     "entity_kind", "registered_as", "registered_at", "jurisdiction",
     "registration_status", "entity_creation_date", "address", "city",
     "region", "hq_address", "hq_city", "hq_region", "hq_country",
-    "hq_postal_code", "aliases",
+    "hq_postal_code", "aliases", "private_name",
 )
 
 

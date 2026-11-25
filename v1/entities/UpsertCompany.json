@@ -15,7 +15,7 @@
     "active":  { "type": ["boolean", "null"] },
     "legal_form":  { "type": ["string", "null"] },
     "postal_code": { "type": ["string", "null"] },
-    "entity_kind":   { "type": ["string", "null"], "description": "GLEIF entity.category, verbatim (GENERAL | FUND | BRANCH | SOLE_PROPRIETOR | ...). The ONLY authority for the :Company vs :InvestmentFund label — never inferred from instruments." },
+    "entity_kind":   { "type": ["string", "null"], "description": "GLEIF entity.category, verbatim (GENERAL | FUND | BRANCH | SOLE_PROPRIETOR | ...). The ONLY authority for the :Company vs :InvestmentFund label — never inferred from instruments. NATURAL_PERSON: a supplier who is a person (a national register withholds their tax number); `name` then carries a neutral label and the person's name is in `private_name`." },
     "registered_as": { "type": ["string", "null"], "description": "GLEIF RegistrationAuthorityEntityID — the entity's ID in its national business register (CVR/RCS/Handelsregister/Cegjegyzek/...). An exact join key into national datasets." },
     "registered_at": { "type": ["string", "null"], "description": "GLEIF RegistrationAuthorityID (RA code, e.g. RA000170) — which register registered_as belongs to." },
     "jurisdiction":  { "type": ["string", "null"], "description": "GLEIF legal jurisdiction (ISO 3166 code)." },
@@ -29,7 +29,8 @@
     "hq_region":   { "type": ["string", "null"] },
     "hq_country":  { "type": ["string", "null"], "description": "HQ country (ISO 3166-1 alpha-2)." },
     "hq_postal_code": { "type": ["string", "null"] },
-    "aliases":     { "type": ["array", "null"], "items": { "type": "string" }, "description": "GLEIF OtherEntityNames (trade/transliterated/previous names) — verbatim, for entity matching." }
+    "aliases":     { "type": ["array", "null"], "items": { "type": "string" }, "description": "GLEIF OtherEntityNames (trade/transliterated/previous names) — verbatim, for entity matching." },
+    "private_name": { "type": ["string", "null"], "description": "The name of a natural person (entity_kind NATURAL_PERSON) as the register publishes it. Kept for matching and later review; never rendered by any display surface, never projected to RDF. `name` carries a neutral label instead." }
   },
   "additionalProperties": false
 }
