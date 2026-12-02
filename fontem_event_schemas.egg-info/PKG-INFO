@@ -1,0 +1,10 @@
+Metadata-Version: 2.4
+Name: fontem-event-schemas
+Version: 0.30.0
+Summary: JSON Schemas for the gmr_app events.entity_events log.
+Author-email: Fontem <ops@void42.internal>
+License: Internal-only
+Requires-Python: >=3.11
+License-File: LICENSE
+Requires-Dist: jsonschema>=4.26.0
+Dynamic: license-file
