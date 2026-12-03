@@ -56,9 +56,11 @@ def test_upsert_contract_builder_covers_every_schema_field() -> None:
     vice versa), so producers never bypass the builder with
     payload.update({...}) for fields the builder doesn't know."""
     schema_fields = set(load_schema("UpsertContract", 1)["properties"])
-    builder_kwargs = set(
-        inspect.signature(builders.upsert_contract).parameters
-    )
+    params = inspect.signature(builders.upsert_contract).parameters
+    builder_kwargs = {n for n, p in params.items() if p.kind is not p.VAR_KEYWORD}
+    # Register-only fields are keywords the builder declares and enforces
+    # (REGISTER_CONTRACT_FIELDS): an undeclared one is a TypeError.
+    builder_kwargs |= set(builders.REGISTER_CONTRACT_FIELDS)
     assert schema_fields == builder_kwargs
 
 

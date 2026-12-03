@@ -29,7 +29,8 @@
     "hq_region":   { "type": ["string", "null"] },
     "hq_country":  { "type": ["string", "null"], "description": "HQ country (ISO 3166-1 alpha-2)." },
     "hq_postal_code": { "type": ["string", "null"] },
-    "aliases":     { "type": ["array", "null"], "items": { "type": "string" }, "description": "GLEIF OtherEntityNames (trade/transliterated/previous names) — verbatim, for entity matching." }
+    "aliases":     { "type": ["array", "null"], "items": { "type": "string" }, "description": "GLEIF OtherEntityNames (trade/transliterated/previous names) — verbatim, for entity matching." },
+    "nuts":        { "type": ["string", "null"], "description": "The NUTS-3 region of the company's seat, as a register records it (e.g. BASE adjudicatarios NUTsCod)." }
   },
   "additionalProperties": false
 }

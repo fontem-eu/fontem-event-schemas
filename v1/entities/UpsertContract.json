@@ -393,9 +393,10 @@
       "enum": [
         "opt-100",
         "bt-125",
+        "base-pt",
         null
       ],
-      "description": "Which reference framework_id was read from, so a consumer can weigh the link. 'opt-100' = the OPT-100 Framework Notice Identifier on efac:SettledContract — the strong signal, carried by 89.4% of 2025 and 98.3% of 2026 framework-flagged award notices. 'bt-125' = the fallback previous-notice reference (cac:TenderingProcess/cac:NoticeDocumentReference), weaker because BT-125 is the general back-link and may name a planning or other prior notice rather than the framework; it is also the form that publishes the publication number zero-padded (BT-125 '00536632-2024' for OPT-100 '536632-2024'), which builders.normalise_framework_id strips before emit. Absent when framework_id is absent."
+      "description": "Which reference framework_id was read from, so a consumer can weigh the link. 'opt-100' = the OPT-100 Framework Notice Identifier on efac:SettledContract — the strong signal, carried by 89.4% of 2025 and 98.3% of 2026 framework-flagged award notices. 'bt-125' = the fallback previous-notice reference (cac:TenderingProcess/cac:NoticeDocumentReference), weaker because BT-125 is the general back-link and may name a planning or other prior notice rather than the framework; it is also the form that publishes the publication number zero-padded (BT-125 '00536632-2024' for OPT-100 '536632-2024'), which builders.normalise_framework_id strips before emit. Absent when framework_id is absent; base-pt = a Portuguese BASE framework agreement, keyed 'base-pt:<its procedure id>' (numAcordoQuadro)."
     },
     "framework_max_value_eur": {
       "type": [
@@ -509,9 +510,11 @@
             "type": "string",
             "enum": [
               "winner",
-              "named_tenderer"
+              "named_tenderer",
+              "invited",
+              "subcontractor"
             ],
-            "description": "winner = referenced by a selec-w LotResult (or legacy CONTRACTOR/ECONOMIC_OPERATOR); named_tenderer = named in the notice but not in a winning result (rare, eForms only)."
+            "description": "winner = referenced by a selec-w LotResult (or legacy CONTRACTOR/ECONOMIC_OPERATOR); named_tenderer = named in the notice but not in a winning result (rare, eForms only); invited = invited to tender (a national register's prior consultation); subcontractor = named as a subcontractor in a contract modification."
           },
           "rank": {
             "type": [
@@ -554,6 +557,13 @@
               "null"
             ],
             "description": "TedMatcher layer that produced this party's match. Same semantics as the top-level match_layer."
+          },
+          "sme": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "The register marks this winner as a small or medium-sized enterprise (BASE adjudicatarioPME)."
           }
         },
         "additionalProperties": false
@@ -708,6 +718,174 @@
         "null"
       ],
       "description": "Contract duration in days (BASE prazoExecucao)."
+    },
+    "legal_basis": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The legal ground the register records for the procedure (BASE fundamentacao), e.g. the article of the public-procurement code that allows a direct award."
+    },
+    "direct_award_reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Why a direct award was chosen, as the buyer wrote it (BASE fundamentAjusteDireto)."
+    },
+    "legal_regime": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The legal regime the contract was awarded under (BASE regime), e.g. the general code or a special-measures law."
+    },
+    "is_centralised": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Awarded through a centralised procurement procedure (BASE ProcedimentoCentralizado)."
+    },
+    "is_joint_procurement": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Awarded in a joint purchase by several buyers (BASE compraConjunta)."
+    },
+    "is_green": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "The register marks the contract as green / ecological (BASE ContratEcologico)."
+    },
+    "framework_title": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The title of the framework agreement a call-off is placed under (BASE DescrAcordoQuadro); framework_id is its grouping key."
+    },
+    "closing_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date",
+      "description": "When the contract was closed (BASE dataFechoContrato), YYYY-MM-DD."
+    },
+    "end_reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "How the contract ended, as the register words it (BASE tipoFimContrato)."
+    },
+    "price_change_reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Why the price paid differs from the contract price (BASE CausasAlteraPreco)."
+    },
+    "duration_change_reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Why the execution period changed (BASE CausasAlteraPrazo)."
+    },
+    "documents_url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Where the procurement documents are published (BASE linkPecasProc, else the procedure notice's PecasProcedimento)."
+    },
+    "notice_url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The procedure notice as published in the national gazette (BASE anuncios url)."
+    },
+    "notice_publication_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date",
+      "description": "When the procedure notice was published (BASE anuncios dataPublicacao), YYYY-MM-DD; with submission_deadline it gives the tender period."
+    },
+    "submission_days": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "The tender period in days the procedure notice set (BASE anuncios PrazoPropostas)."
+    },
+    "lot_title": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The lot this contract awards, as the register names it (BASE Lotes designacaoLote)."
+    },
+    "modification_count": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "How many modifications the register records for the contract (BASE modificacoes)."
+    },
+    "modification_dates": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string",
+        "format": "date"
+      },
+      "description": "Dates of the recorded modifications, oldest first (BASE modifContratoData)."
+    },
+    "modification_values": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "description": "The contract price after each modification, in EUR, aligned with modification_dates (BASE modifContratoPrecoAlterado); current_value is the last."
+    },
+    "modification_grounds": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "description": "The legal ground of each modification, aligned with modification_dates (BASE modifContratoFundamento)."
+    },
+    "modified_execution_days": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "The execution period in days after the latest modification (BASE modifPrazoExecucao)."
     }
   },
   "additionalProperties": false
