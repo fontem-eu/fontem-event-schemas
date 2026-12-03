@@ -80,7 +80,7 @@ COMPANY_IDENTITY_FIELDS = (
     "entity_kind", "registered_as", "registered_at", "jurisdiction",
     "registration_status", "entity_creation_date", "address", "city",
     "region", "hq_address", "hq_city", "hq_region", "hq_country",
-    "hq_postal_code", "aliases",
+    "hq_postal_code", "aliases", "nuts",
 )
 
 
@@ -291,6 +291,7 @@ def upsert_authority(
     postal_code: str | None = None,
     city: str | None = None,
     nuts: str | None = None,
+    main_activity: str | None = None,
 ) -> dict[str, Any]:
     """Build an UpsertAuthority payload (v1)."""
     out: dict[str, Any] = {"authority_id": authority_id}
@@ -299,6 +300,7 @@ def upsert_authority(
         ("authority_type", authority_type),
         ("national_id", national_id), ("url", url),
         ("postal_code", postal_code), ("city", city), ("nuts", nuts),
+        ("main_activity", main_activity),
     ):
         if v is not None and v != "":
             out[k] = v
@@ -316,12 +318,16 @@ def contract_party(
     match_tier: str | None = None,
     match_confidence: float | None = None,
     match_layer: int | None = None,
+    sme: bool | None = None,
 ) -> dict[str, Any]:
     """Build one item of UpsertContract ``parties`` (v1).
 
     ``role`` is 'winner' (referenced by a selec-w LotResult, or legacy
-    CONTRACTOR/ECONOMIC_OPERATOR) or 'named_tenderer' (named in the
-    notice but not in a winning result — rare, eForms only).
+    CONTRACTOR/ECONOMIC_OPERATOR), 'named_tenderer' (named in the
+    notice but not in a winning result — rare, eForms only), 'invited'
+    (invited to tender, a national register's prior consultation) or
+    'subcontractor' (named in a register's contract modification).
+    ``sme`` is the register's small/medium-enterprise mark on a winner.
     ``is_consortium_member`` marks a supplier that shares one undivided
     tender value with its co-members (grouped by ``tendering_party_id``);
     the schema default is false, so it is emitted only when True.
@@ -339,6 +345,7 @@ def contract_party(
         ("match_tier", match_tier),
         ("match_confidence", match_confidence),
         ("match_layer", match_layer),
+        ("sme", sme),
     ):
         if v is not None and v != "":
             out[k] = v
@@ -413,6 +420,20 @@ def withheld_supplier(
     if org_id is not None and org_id != "":
         out["org_id"] = org_id
     return out
+
+
+# Fields only a national register publishes (Portugal's BASE first): the
+# procedure's legal ground, its notice and tender period, the contract's
+# execution and modification history. upsert_contract takes them as keywords
+# named here; any other keyword is a TypeError, not a silent drop.
+REGISTER_CONTRACT_FIELDS = (
+    "legal_basis", "direct_award_reason", "legal_regime",
+    "is_centralised", "is_joint_procurement", "is_green", "framework_title",
+    "closing_date", "end_reason", "price_change_reason", "duration_change_reason",
+    "documents_url", "notice_url", "notice_publication_date", "submission_days",
+    "lot_title", "modification_count", "modification_dates", "modification_values",
+    "modification_grounds", "modified_execution_days",
+)
 
 
 def upsert_contract(  # pylint: disable=too-many-arguments,too-many-positional-arguments,too-many-locals
@@ -493,6 +514,7 @@ def upsert_contract(  # pylint: disable=too-many-arguments,too-many-positional-a
     contract_status: str | None = None,
     notice_reference: str | None = None,
     execution_days: int | None = None,
+    **register: Any,
 ) -> dict[str, Any]:
     """Build an UpsertContract payload (v1).
 
@@ -692,6 +714,13 @@ def upsert_contract(  # pylint: disable=too-many-arguments,too-many-positional-a
             out[k] = v
     if cleaning_rules is not None:
         out["cleaning_rules"] = list(dict.fromkeys(cleaning_rules))
+    unknown = sorted(set(register) - set(REGISTER_CONTRACT_FIELDS))
+    if unknown:
+        raise TypeError(f"upsert_contract: unknown fields {unknown}")
+    for k in REGISTER_CONTRACT_FIELDS:
+        v = register.get(k)
+        if v is not None and v != "" and v != []:
+            out[k] = list(v) if isinstance(v, (list, tuple)) else v
     return out
 
 

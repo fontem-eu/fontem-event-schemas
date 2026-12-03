@@ -17,7 +17,8 @@
     "url":           { "type": ["string", "null"], "format": "uri" },
     "postal_code":   { "type": ["string", "null"] },
     "city":          { "type": ["string", "null"] },
-    "nuts":          { "type": ["string", "null"], "description": "NUTS region code." }
+    "nuts":          { "type": ["string", "null"], "description": "NUTS region code." },
+    "main_activity": { "type": ["string", "null"], "description": "The buyer's main activity as its register records it (e.g. BASE atividadeEntidade)." }
   },
   "additionalProperties": false
 }
