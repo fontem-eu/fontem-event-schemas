@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.fontem.eu/v1/entities/UpsertDataSource.json",
+  "title": "UpsertDataSource",
+  "description": "A data source in the platform's catalogue: a dataset or publication the platform loads, plans to load, or has assessed. Worldwide and EU-wide sources stand alone; a national source is one country's instance of a :SourceCategory (linked IN_CATEGORY by UpsertRelationship, predicate inCategory) and COVERS its :Country (predicate covers). The Neo4j sink MERGEs a :DataSource node on source_id. Nodes the platform holds can later be linked to the source they came from through producer and dataset_keys. Introduced by the owner's decision of 2026-12-05.",
+  "type": "object",
+  "required": [
+    "source_id",
+    "name",
+    "scope",
+    "status"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "source_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$",
+      "description": "Stable slug, e.g. lv-company-register or eu-ted."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The source's own name, as its publisher gives it."
+    },
+    "scope": {
+      "type": "string",
+      "enum": [
+        "worldwide",
+        "eu",
+        "national"
+      ],
+      "description": "worldwide or eu: one source for many countries; national: one country's instance of a category."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "loaded",
+        "planned",
+        "not_loaded",
+        "restricted"
+      ],
+      "description": "loaded: the platform holds it; planned: on the backlog (see issue); not_loaded: known, not taken in; restricted: access is closed or limited to legitimate interest."
+    },
+    "status_note": {
+      "type": "string",
+      "description": "Why it has that status, in a sentence (e.g. paused, licence, closed after the CJEU ruling of 22 Nov 2022)."
+    },
+    "country": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "description": "For a national source: its country, ISO 3166-1 alpha-3."
+    },
+    "theme": {
+      "type": "string",
+      "description": "The platform's theme: procurement, corporate, securities, influence, trade, geography, climate, statistics, reference."
+    },
+    "summary": {
+      "type": "string",
+      "description": "What the source holds, in plain language."
+    },
+    "publisher": {
+      "type": "string"
+    },
+    "url": {
+      "type": "string",
+      "description": "The source's own page."
+    },
+    "licence": {
+      "type": "string"
+    },
+    "access": {
+      "type": "string",
+      "description": "How it can be obtained: open bulk, API, per-entity, on request, restricted..."
+    },
+    "update_freq": {
+      "type": "string"
+    },
+    "producer": {
+      "type": "string",
+      "description": "The platform's loader (its DataDescription producer) when loaded."
+    },
+    "cronjobs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The CronJobs that refresh it (events.etl_run cronjob_name)."
+    },
+    "dataset_keys": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Values the platform's nodes and edges carry in source_dataset for data from this source."
+    },
+    "issue": {
+      "type": "string",
+      "description": "Backlog issue URL when planned."
+    },
+    "last_loaded_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}",
+      "description": "When the last successful load finished, in the producing environment."
+    }
+  }
+}
