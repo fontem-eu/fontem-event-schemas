@@ -1197,6 +1197,31 @@ def test_upsert_filing_rejects_a_currency_that_is_not_an_iso_code():
         validate("UpsertFiling", 1, payload)
 
 
+def test_upsert_filing_carries_the_wider_figures_and_the_tagged_parent():
+    """LVMH 2024 as the ESEF summary gives it: dividends by recipient and
+    the parent chain the report names (0.33.0)."""
+    payload = builders.upsert_filing(
+        gmr_id="9d2d9b38-844e-57dc-b350-30241dab71d0", year=2024, source="esef",
+        currency="EUR", dividends_paid_owners=6_492e6, dividends_paid_nci=556e6,
+        income_taxes_paid=5_531e6, noncontrolling_interests=1_770e6,
+        parent_name="Christian Dior", ultimate_parent_name=" Agache SCA ",
+        legal_form="", domicile=None)
+    assert payload["dividends_paid_nci"] == 556e6
+    assert (payload["parent_name"], payload["ultimate_parent_name"]) == (
+        "Christian Dior", "Agache SCA")
+    assert "legal_form" not in payload and "domicile" not in payload
+    validate("UpsertFiling", 1, payload)
+
+
+def test_upsert_filing_refuses_a_text_too_long_for_an_identity():
+    """A 'parent name' of a page is a misused tag, not a name."""
+    payload = builders.upsert_filing(
+        gmr_id="9d2d9b38-844e-57dc-b350-30241dab71d0", year=2024, source="esef",
+        parent_name="x" * 501)
+    with pytest.raises(EventValidationError):
+        validate("UpsertFiling", 1, payload)
+
+
 # ── UpsertPerson (national registers, Zucman Z2) ──────────────────────
 
 def _person(**kw):

@@ -43,6 +43,15 @@ def upsert_sanctioned_entity(
     return out
 
 
+# The identity texts an ESEF report tags (0.33.0); every other optional
+# Filing field is a number.
+FILING_TEXT_FIELDS = frozenset({
+    "reporting_entity_name", "parent_name", "ultimate_parent_name", "legal_form",
+    "domicile", "country_of_incorporation", "registered_office",
+    "principal_place_of_business",
+})
+
+
 def upsert_filing(
     *,
     gmr_id: str,
@@ -50,14 +59,15 @@ def upsert_filing(
     source: str,
     filing_date: str | None = None,
     currency: str | None = None,
-    **financials: float | None,
+    **financials: float | str | None,
 ) -> dict[str, Any]:
     """Build an UpsertFiling payload (v1).
 
     ``currency`` is the ISO 4217 code the amounts are in. ``financials``
-    accepts any of the optional numeric Filing fields (revenue,
-    net_income, …); None/missing values are dropped so the JSON stays
-    compact and schema-clean.
+    accepts any of the optional Filing fields: the numbers (revenue,
+    net_income, dividends_paid_nci, …) as floats, the FILING_TEXT_FIELDS
+    (parent_name, …) as stripped strings. None, missing and blank values are
+    dropped so the JSON stays compact and schema-clean.
     """
     out: dict[str, Any] = {
         "gmr_id": gmr_id, "year": year, "source": source,
@@ -67,7 +77,13 @@ def upsert_filing(
     if currency:
         out["currency"] = currency
     for k, v in financials.items():
-        if v is not None:
+        if v is None:
+            continue
+        if k in FILING_TEXT_FIELDS:
+            text = str(v).strip()
+            if text:
+                out[k] = text
+        else:
             out[k] = float(v)
     return out
 
