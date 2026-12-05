@@ -1,0 +1,15 @@
+{
+  "source_id": "lv-company-register",
+  "name": "Register of Enterprises of Latvia",
+  "scope": "national",
+  "status": "loaded",
+  "country": "LVA",
+  "theme": "corporate",
+  "producer": "register_lv",
+  "cronjobs": [
+    "etl-register-lv"
+  ],
+  "dataset_keys": [
+    "lv_business_register"
+  ]
+}

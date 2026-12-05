@@ -1233,3 +1233,65 @@ def test_upsert_person_requires_an_id_and_a_name(missing):
     payload.pop(missing)
     with pytest.raises(EventValidationError):
         validate("UpsertPerson", 1, payload)
+
+
+# ---- Source catalogue (UpsertDataSource / UpsertSourceCategory, 0.30.0) ----
+
+def _source(**kw):
+    base = dict(source_id="lv-company-register", name="Register of Enterprises of Latvia",
+                scope="national", status="loaded", country="LVA", theme="corporate",
+                summary="Every company, its people and who owns and runs them.",
+                publisher="Uzņēmumu reģistrs", url="https://www.ur.gov.lv/",
+                licence="CC0 1.0", access="Open bulk (daily CSV)", update_freq="monthly",
+                producer="register_lv", cronjobs=["etl-register-lv"],
+                dataset_keys=["lv_business_register"],
+                last_loaded_at="2026-12-05T15:33:18Z")
+    base.update(kw)
+    return builders.upsert_data_source(**base)
+
+
+def test_upsert_data_source_validates():
+    validate("UpsertDataSource", 1, _source())
+
+
+def test_upsert_data_source_omits_unset_and_empty_lists():
+    out = _source(publisher=None, url="", cronjobs=[], dataset_keys=None, last_loaded_at=None)
+    validate("UpsertDataSource", 1, out)
+    for k in ("publisher", "url", "cronjobs", "dataset_keys", "last_loaded_at"):
+        assert k not in out
+
+
+@pytest.mark.parametrize("bad", [
+    {"scope": "regional"},            # worldwide / eu / national only
+    {"status": "pulled"},             # loaded / planned / not_loaded / restricted
+    {"country": "lv"},                # alpha-3 only
+    {"last_loaded_at": "yesterday"},
+    {"source_id": "Has Spaces"},      # a slug: lower-case, digits, dash, dot, underscore
+])
+def test_upsert_data_source_rejects_malformed_fields(bad):
+    with pytest.raises(EventValidationError):
+        validate("UpsertDataSource", 1, _source(**bad))
+
+
+@pytest.mark.parametrize("missing", ["source_id", "name", "scope", "status"])
+def test_upsert_data_source_requires_its_identity_and_state(missing):
+    payload = _source()
+    payload.pop(missing)
+    with pytest.raises(EventValidationError):
+        validate("UpsertDataSource", 1, payload)
+
+
+def test_upsert_source_category_validates_and_omits_unset():
+    out = builders.upsert_source_category(category_id="company_register",
+                                          name="National company register",
+                                          description=None, theme="corporate")
+    validate("UpsertSourceCategory", 1, out)
+    assert "description" not in out
+
+
+@pytest.mark.parametrize("bad", [{"category_id": "Company Register"}, {"name": ""}])
+def test_upsert_source_category_rejects_malformed_fields(bad):
+    payload = builders.upsert_source_category(category_id="company_register", name="X")
+    payload.update(bad)
+    with pytest.raises(EventValidationError):
+        validate("UpsertSourceCategory", 1, payload)

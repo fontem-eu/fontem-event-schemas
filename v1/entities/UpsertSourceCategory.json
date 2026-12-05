@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.fontem.eu/v1/entities/UpsertSourceCategory.json",
+  "title": "UpsertSourceCategory",
+  "description": "A kind of national data source that exists, or may exist, in every country (a company register, a beneficial-ownership register, a procurement portal...). Each country's instance is a :DataSource linked to it IN_CATEGORY. The Neo4j sink MERGEs a :SourceCategory node on category_id. Introduced by the owner's decision of 2026-12-05.",
+  "type": "object",
+  "required": [
+    "category_id",
+    "name"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "category_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_]*$",
+      "description": "Stable snake_case id, e.g. company_register."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "description": "What sources of this kind hold and why they matter."
+    },
+    "theme": {
+      "type": "string"
+    }
+  }
+}

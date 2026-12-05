@@ -152,6 +152,62 @@ def upsert_person(
     return out
 
 
+def upsert_data_source(  # pylint: disable=too-many-arguments,too-many-locals
+    *,
+    source_id: str,
+    name: str,
+    scope: str,
+    status: str,
+    status_note: str | None = None,
+    country: str | None = None,
+    theme: str | None = None,
+    summary: str | None = None,
+    publisher: str | None = None,
+    url: str | None = None,
+    licence: str | None = None,
+    access: str | None = None,
+    update_freq: str | None = None,
+    producer: str | None = None,
+    cronjobs: "Sequence[str] | None" = None,
+    dataset_keys: "Sequence[str] | None" = None,
+    issue: str | None = None,
+    last_loaded_at: str | None = None,
+) -> dict[str, Any]:
+    """Build an UpsertDataSource payload (v1): one entry of the platform's
+    source catalogue. None/"" values drop out; the lists are emitted only
+    when non-empty."""
+    out: dict[str, Any] = {"source_id": source_id, "name": name,
+                           "scope": scope, "status": status}
+    for k, v in (
+        ("status_note", status_note), ("country", country), ("theme", theme),
+        ("summary", summary), ("publisher", publisher), ("url", url),
+        ("licence", licence), ("access", access), ("update_freq", update_freq),
+        ("producer", producer), ("issue", issue), ("last_loaded_at", last_loaded_at),
+    ):
+        if v is not None and v != "":
+            out[k] = v
+    for k, seq in (("cronjobs", cronjobs), ("dataset_keys", dataset_keys)):
+        if seq:
+            out[k] = list(seq)
+    return out
+
+
+def upsert_source_category(
+    *,
+    category_id: str,
+    name: str,
+    description: str | None = None,
+    theme: str | None = None,
+) -> dict[str, Any]:
+    """Build an UpsertSourceCategory payload (v1): a kind of national data
+    source, of which each country may have an instance."""
+    out: dict[str, Any] = {"category_id": category_id, "name": name}
+    for k, v in (("description", description), ("theme", theme)):
+        if v is not None and v != "":
+            out[k] = v
+    return out
+
+
 def upsert_investment_fund(
     *,
     gmr_id: str,
