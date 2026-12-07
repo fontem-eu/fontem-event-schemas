@@ -471,6 +471,7 @@ def withheld_supplier(
     reason: str,
     role: str,
     org_id: str | None = None,
+    declared_name: str | None = None,
 ) -> dict[str, Any]:
     """Build one item of UpsertContract ``suppliers_withheld`` (v1).
 
@@ -484,13 +485,19 @@ def withheld_supplier(
     fired (e.g. ``it.notice_text_in_supplier_name``), ``role`` is what
     the supplier would have been in ``parties``, and ``org_id`` is the
     notice's own organisation id so the supplier can be found in the
-    XML again.
+    XML again. ``declared_name`` is the name the notice gives the winning
+    bid itself (the eForms TenderingParty name), kept only when it differs
+    from ``name_raw``: when the tenderer organisation is the e-form's
+    untouched template it is the one real name the notice holds -- still
+    the buyer's text, never an entity.
     """
     out: dict[str, Any] = {
         "name_raw": name_raw, "reason": reason, "role": role,
     }
     if org_id is not None and org_id != "":
         out["org_id"] = org_id
+    if declared_name and declared_name.strip() and declared_name.strip() != name_raw.strip():
+        out["declared_name"] = declared_name.strip()
     return out
 
 

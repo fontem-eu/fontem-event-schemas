@@ -526,6 +526,25 @@ def test_withheld_supplier_drops_only_org_id():
     )["org_id"] == "ORG-0002"
 
 
+def test_withheld_supplier_keeps_a_declared_name_that_says_more():
+    """The winning bid's own name (CP's TED 43688-2026: tenderer org
+    "Preencher", the bid named for Alstom and partners) is kept, trimmed,
+    and validates; a blank or repeated one is not a second name."""
+    alstom = ("Alstom Ferroviária Portugal, S.A., Alstom Transporte S.A.U, "
+              "Domingos da Silva teixeira, S.A.")
+    item = builders.withheld_supplier(
+        name_raw="Preencher", reason="generic.org_is_form_placeholder",
+        role="winner", org_id="ORG-0002", declared_name=f" {alstom} ")
+    assert item["declared_name"] == alstom
+    payload = builders.upsert_contract(
+        ted_notice_id="3e1fc5e7-e77d-4306-a9f2-a29db8ebb027", contract_key="k",
+        title="Aquisição de 117 veículos", suppliers_withheld=[item])
+    validate("UpsertContract", 1, payload)
+    for same in (None, "", "  ", "Preencher", " Preencher "):
+        assert "declared_name" not in builders.withheld_supplier(
+            name_raw="Preencher", reason="r", role="winner", declared_name=same)
+
+
 def test_upsert_contract_threads_cleaning_stage_fields():
     """The cleaner never rewrites silently: the raw values stay on the
     event, the rules that fired are named, and a supplier it refused

@@ -607,6 +607,11 @@
               "null"
             ],
             "description": "The notice's own organisation id for this supplier (eForms efac:Organization/efac:Company/cac:PartyIdentification/cbc:ID, e.g. 'ORG-0002'), so the withheld supplier can be found in the notice XML again. Null on legacy notices."
+          },
+          "declared_name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The name the notice gives the winning bid itself (eForms TenderingParty cbc:Name), verbatim, when it differs from name_raw. Set when the tenderer organisation was the e-form's untouched template (generic.org_is_form_placeholder): it is then the only name the notice holds. The buyer's text, not an identified company: no entity is made from it."
           }
         },
         "additionalProperties": false
