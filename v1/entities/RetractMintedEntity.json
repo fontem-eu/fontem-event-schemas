@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.fontem.eu/v1/entities/RetractMintedEntity.json",
+  "title": "RetractMintedEntity",
+  "description": "Take out of the graph an entity that a loader created (minted) itself and no longer refers to: its latest reading of the source names the entity differently or not at all (a misread holder name such as 'Christian Dior2&'). Only the loader that minted the id may emit it, for ids it minted. A sink removes the node only when nothing else holds it: no relationship of any kind left (retract the dataset's own edges first), no hard identifier (lei, vat, cik, registered_as), and, where the node carries a source_dataset, that it equals source_dataset. Anything else stays, and the refusal is logged. Search indexes drop the entity's row. Emitted on the entity's own IRI, after the upserts that made it, so a replay of the log ends without it.",
+  "type": "object",
+  "required": [
+    "entity_iri",
+    "source_dataset",
+    "reason"
+  ],
+  "properties": {
+    "entity_iri": {
+      "type": "string",
+      "format": "uri",
+      "description": "The entity's IRI as its UpsertCompany/UpsertPerson was emitted (http://data.fontem.eu/id/Company/<gmr_id> or .../Person/<gmr_id>)."
+    },
+    "source_dataset": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The dataset of the loader that minted the entity."
+    },
+    "reason": {
+      "type": "string",
+      "enum": [
+        "no_longer_asserted"
+      ],
+      "description": "Why it goes. 'no_longer_asserted': the dataset's latest reading of its source does not name this entity."
+    }
+  },
+  "additionalProperties": false
+}

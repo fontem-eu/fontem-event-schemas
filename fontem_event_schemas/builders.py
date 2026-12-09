@@ -1223,6 +1223,25 @@ def translate_contract_title(  # pylint: disable=too-many-arguments
     }
 
 
+def retract_relationship(
+    *, src_iri: str, dst_iri: str, predicate: str, source_dataset: str,
+    reason: str = "no_longer_asserted",
+) -> dict[str, Any]:
+    """Build a RetractRelationship payload (v1): take the edge out of the
+    graph if ``source_dataset`` asserted it. Emit it on the edge's IRI."""
+    return {"src_iri": src_iri, "dst_iri": dst_iri, "predicate": predicate,
+            "source_dataset": source_dataset, "reason": reason}
+
+
+def retract_minted_entity(
+    *, entity_iri: str, source_dataset: str, reason: str = "no_longer_asserted",
+) -> dict[str, Any]:
+    """Build a RetractMintedEntity payload (v1): take an entity the
+    ``source_dataset`` loader minted out of the graph, once nothing else
+    holds it. Emit it on the entity's own IRI."""
+    return {"entity_iri": entity_iri, "source_dataset": source_dataset, "reason": reason}
+
+
 def retire_contract_notice(
     *, ted_notice_id: str, superseded_by: str,
     reason: str = "ojs_reference_twin",

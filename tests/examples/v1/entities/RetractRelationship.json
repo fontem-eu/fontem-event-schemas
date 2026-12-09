@@ -1,0 +1,7 @@
+{
+  "src_iri": "http://data.fontem.eu/id/Company/6f1c2e0a-1b7d-5c3e-9a41-2d8e7f60b915",
+  "dst_iri": "http://data.fontem.eu/id/Company/16ec4259-ab9b-5a7e-8743-76820871cfa5",
+  "predicate": "owns",
+  "source_dataset": "amf-bdif",
+  "reason": "no_longer_asserted"
+}

@@ -1339,3 +1339,38 @@ def test_upsert_source_category_rejects_malformed_fields(bad):
     payload.update(bad)
     with pytest.raises(EventValidationError):
         validate("UpsertSourceCategory", 1, payload)
+
+
+def test_retract_relationship_names_the_edge_and_who_asserted_it():
+    payload = builders.retract_relationship(
+        src_iri="http://data.fontem.eu/id/Company/a", dst_iri="http://data.fontem.eu/id/Company/b",
+        predicate="owns", source_dataset="amf-bdif")
+    assert payload == {"src_iri": "http://data.fontem.eu/id/Company/a",
+                       "dst_iri": "http://data.fontem.eu/id/Company/b",
+                       "predicate": "owns", "source_dataset": "amf-bdif",
+                       "reason": "no_longer_asserted"}
+    validate("RetractRelationship", 1, payload)
+
+
+def test_retract_relationship_needs_the_dataset():
+    payload = builders.retract_relationship(
+        src_iri="http://data.fontem.eu/id/Company/a", dst_iri="http://data.fontem.eu/id/Company/b",
+        predicate="owns", source_dataset="")
+    with pytest.raises(EventValidationError):
+        validate("RetractRelationship", 1, payload)
+
+
+def test_retract_minted_entity_names_the_entity_and_its_minter():
+    payload = builders.retract_minted_entity(
+        entity_iri="http://data.fontem.eu/id/Company/a", source_dataset="amf-bdif")
+    assert payload == {"entity_iri": "http://data.fontem.eu/id/Company/a",
+                       "source_dataset": "amf-bdif", "reason": "no_longer_asserted"}
+    validate("RetractMintedEntity", 1, payload)
+
+
+def test_retract_minted_entity_takes_only_a_known_reason():
+    payload = builders.retract_minted_entity(
+        entity_iri="http://data.fontem.eu/id/Company/a", source_dataset="amf-bdif",
+        reason="looked_odd")
+    with pytest.raises(EventValidationError):
+        validate("RetractMintedEntity", 1, payload)
