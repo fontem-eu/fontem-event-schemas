@@ -96,7 +96,7 @@ COMPANY_IDENTITY_FIELDS = (
     "entity_kind", "registered_as", "registered_at", "jurisdiction",
     "registration_status", "entity_creation_date", "address", "city",
     "region", "hq_address", "hq_city", "hq_region", "hq_country",
-    "hq_postal_code", "aliases", "nuts",
+    "hq_postal_code", "aliases", "nuts", "activity_code", "size_category",
 )
 
 
@@ -501,9 +501,9 @@ def withheld_supplier(
     return out
 
 
-# Fields only a national register publishes (Portugal's BASE first): the
-# procedure's legal ground, its notice and tender period, the contract's
-# execution and modification history. upsert_contract takes them as keywords
+# Fields only a national register publishes (Portugal's BASE, France's DECP):
+# the procedure's legal ground, its notice and tender period, the contract's
+# price form, clauses, execution and modification history. upsert_contract takes them as keywords
 # named here; any other keyword is a TypeError, not a silent drop.
 REGISTER_CONTRACT_FIELDS = (
     "legal_basis", "direct_award_reason", "legal_regime",
@@ -512,6 +512,12 @@ REGISTER_CONTRACT_FIELDS = (
     "documents_url", "notice_url", "notice_publication_date", "submission_days",
     "lot_title", "modification_count", "modification_dates", "modification_values",
     "modification_grounds", "modified_execution_days",
+    "source_ids", "source_feeds", "price_form", "price_types",
+    "purchasing_techniques", "execution_terms", "general_terms",
+    "social_considerations", "environmental_considerations",
+    "is_innovative", "has_advance", "advance_rate",
+    "subcontracting_declared", "group_type",
+    "eu_origin_share", "national_origin_share",
 )
 
 
@@ -701,9 +707,10 @@ def upsert_contract(  # pylint: disable=too-many-arguments,too-many-positional-a
     (BT-36) and ``framework_max_operators`` how many operators the
     framework admits (BT-113).
 
-    Register contracts (``source="base-pt"``: Portugal's BASE). They have no
-    TED notice: ``source_id`` is the register's contract id and
-    ``contract_key`` must be ``"base-pt:<source_id>"``; the schema requires
+    Register contracts (``source="base-pt"``: Portugal's BASE; ``"decp-fr"``:
+    France's DECP). They have no TED notice: ``source_id`` is the register's
+    contract id and ``contract_key`` must be ``"<source>:<source_id>"``
+    (``source_ids`` lists every id it goes by); the schema requires
     either ``ted_notice_id`` or those three. ``source_procedure_id`` groups
     the contracts (lots) of one procedure — the unit matched against a TED
     procedure. ``signed_date`` / ``decision_date`` are the signing and award
@@ -1251,6 +1258,20 @@ def retire_contract_notice(
     ``superseded_by``. Emit it on the retired notice's own IRI."""
     return {"ted_notice_id": ted_notice_id, "superseded_by": superseded_by,
             "reason": reason}
+
+
+def retire_register_contract(
+    *, contract_key: str, source: str, superseded_by: str | None = None,
+    reason: str = "merged_copy",
+) -> dict[str, Any]:
+    """Build a RetireRegisterContract payload (v1): take a register's
+    contract out of the graph -- ``superseded_by`` is the same award, held
+    under another id ('merged_copy'), or the register withdrew it
+    ('no_longer_published'). Emit it on the retired contract's own IRI."""
+    out: dict[str, Any] = {"contract_key": contract_key, "source": source, "reason": reason}
+    if superseded_by:
+        out["superseded_by"] = superseded_by
+    return out
 
 
 # One kwarg per payload key; the shared ones are validated by the schema.

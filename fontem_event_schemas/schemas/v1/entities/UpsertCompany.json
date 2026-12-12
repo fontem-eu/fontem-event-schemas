@@ -30,7 +30,9 @@
     "hq_country":  { "type": ["string", "null"], "description": "HQ country (ISO 3166-1 alpha-2)." },
     "hq_postal_code": { "type": ["string", "null"] },
     "aliases":     { "type": ["array", "null"], "items": { "type": "string" }, "description": "GLEIF OtherEntityNames (trade/transliterated/previous names) — verbatim, for entity matching." },
-    "nuts":        { "type": ["string", "null"], "description": "The NUTS-3 region of the company's seat, as a register records it (e.g. BASE adjudicatarios NUTsCod)." }
+    "nuts":        { "type": ["string", "null"], "description": "The NUTS-3 region of the company's seat, as a register records it (e.g. BASE adjudicatarios NUTsCod)." },
+    "activity_code": {"type": ["string", "null"], "description": "The company's main activity in the national business register (France: NAF rév. 2 code, e.g. '43.99C')."},
+    "size_category": {"type": ["string", "null"], "description": "The size class the national statistics office gives the enterprise (INSEE catégorie d'entreprise: PME, ETI, GE)."}
   },
   "additionalProperties": false
 }
