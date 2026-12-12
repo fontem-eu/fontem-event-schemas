@@ -97,6 +97,7 @@ COMPANY_IDENTITY_FIELDS = (
     "registration_status", "entity_creation_date", "address", "city",
     "region", "hq_address", "hq_city", "hq_region", "hq_country",
     "hq_postal_code", "aliases", "nuts", "activity_code", "size_category",
+    "share_capital", "share_capital_currency", "struck_off_date",
 )
 
 
