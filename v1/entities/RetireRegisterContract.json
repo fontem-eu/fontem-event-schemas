@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.fontem.eu/v1/entities/RetireRegisterContract.json",
+  "title": "RetireRegisterContract",
+  "description": "Take one national-register contract out of the graph: the register's loader no longer stands behind it as a contract of its own. Only the loader of `source` may emit it, for contracts it emitted. A sink removes the contract and its edges (buyer, suppliers, COVERED_BY) only when the node carries that `source`; buyers and suppliers stay. With 'merged_copy', superseded_by is the contract of the same register that holds the same award and stays; the removal is refused while that contract is not in the graph, so a wrong event cannot take out the only copy. Emitted on the retired contract's own IRI, after the upserts that made it, so a replay of the log ends without it. The case it exists for: France's DECP is fed by some seventy platforms, which number one contract differently; two records taken for two contracts turn out to be one when a later publication ties them.",
+  "type": "object",
+  "required": [
+    "contract_key",
+    "source",
+    "reason"
+  ],
+  "properties": {
+    "contract_key": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The contract to retire: UpsertContract.contract_key as it was emitted."
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "base-pt",
+        "decp-fr"
+      ],
+      "description": "The register it came from (UpsertContract.source)."
+    },
+    "superseded_by": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The contract_key of the contract that stays and holds the same award; required for 'merged_copy'."
+    },
+    "reason": {
+      "type": "string",
+      "enum": [
+        "merged_copy",
+        "no_longer_published"
+      ],
+      "description": "Why it is retired. 'merged_copy': another contract of the register is the same one. 'no_longer_published': the register withdrew it."
+    }
+  },
+  "if": {
+    "properties": {
+      "reason": {
+        "const": "merged_copy"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "superseded_by"
+    ],
+    "properties": {
+      "superseded_by": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "additionalProperties": false
+}

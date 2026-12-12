@@ -64,6 +64,8 @@ _CASES = [
       "source_lang_origin": "stated", "source_lang": "pl"}),
     ("RetireContractNotice", builders.retire_contract_notice,
      {"ted_notice_id": "2019/S 200-484950", "superseded_by": "484950-2019"}),
+    ("RetireRegisterContract", builders.retire_register_contract,
+     {"contract_key": "decp-fr:a", "source": "decp-fr", "superseded_by": "decp-fr:b"}),
     ("RetractRelationship", builders.retract_relationship,
      {"src_iri": "http://data.fontem.eu/id/Company/a", "dst_iri": "http://data.fontem.eu/id/Company/b",
       "predicate": "owns", "source_dataset": "amf-bdif"}),

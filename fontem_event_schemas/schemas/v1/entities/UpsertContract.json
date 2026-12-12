@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.fontem.eu/v1/entities/UpsertContract.json",
   "title": "UpsertContract",
-  "description": "A public procurement contract — primarily TED (EU Tenders Electronic Daily) award notices. Linked to its contracting Authority via authority_id and to the awarded Company (vendor) via company_gmr_id. Sinks materialise AWARDED (Authority→Contract) and AWARDED_TO (Contract→Company) edges from those keys. One event per notice; contract-modification (can-modif) notices are separate events linked to their award via procedure_id / contract_key. A contract from a national register carries `source` (\"base-pt\": Portugal's BASE) and its own `source_id` instead of a TED notice id; it has no notice and no modification chain.",
+  "description": "A public procurement contract — primarily TED (EU Tenders Electronic Daily) award notices. Linked to its contracting Authority via authority_id and to the awarded Company (vendor) via company_gmr_id. Sinks materialise AWARDED (Authority→Contract) and AWARDED_TO (Contract→Company) edges from those keys. One event per notice; contract-modification (can-modif) notices are separate events linked to their award via procedure_id / contract_key. A contract from a national register carries `source` (\"base-pt\": Portugal's BASE, \"decp-fr\": France's DECP) and its own `source_id` instead of a TED notice id; it has no notice and no modification chain.",
   "type": "object",
   "anyOf": [
     {
@@ -18,7 +18,10 @@
       ],
       "properties": {
         "source": {
-          "const": "base-pt"
+          "enum": [
+            "base-pt",
+            "decp-fr"
+          ]
         }
       }
     }
@@ -643,9 +646,10 @@
       "enum": [
         "ted",
         "base-pt",
+        "decp-fr",
         null
       ],
-      "description": "Where the contract was published. Absent or \"ted\": a TED notice (ted_notice_id required). \"base-pt\": Portugal's BASE register (IMPIC, dados.gov.pt bulk files); source_id and contract_key required, contract_key = \"base-pt:<source_id>\"."
+      "description": "Where the contract was published. Absent or \"ted\": a TED notice (ted_notice_id required). \"base-pt\": Portugal's BASE register (IMPIC, dados.gov.pt bulk files). \"decp-fr\": France's essential procurement data (DECP), as consolidated on data.gouv.fr. A register contract requires source_id and contract_key, contract_key = \"<source>:<source_id>\"."
     },
     "source_id": {
       "type": [
@@ -659,7 +663,7 @@
         "string",
         "null"
       ],
-      "description": "The publisher's procedure id grouping the contracts (lots) of one procedure (BASE idprocedimento). TED procedures are matched against BASE procedures on it."
+      "description": "The publisher's procedure id grouping the contracts (lots) of one procedure (BASE idprocedimento). TED procedures are matched against BASE procedures on it. DECP publishes no procedure id: the loader groups a buyer's contracts (lots) notified together under one title."
     },
     "signed_date": {
       "type": [
@@ -891,6 +895,124 @@
       ],
       "minimum": 0,
       "description": "The execution period in days after the latest modification (BASE modifPrazoExecucao)."
+    },
+    "source_ids": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "Every id the register's feeds give this one contract, source_id included, when it consolidates several feeds that each number it differently (DECP: the uids of the same contract in PES Marché, the buyer platforms and DUME)."
+    },
+    "source_feeds": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "The register's feeds that publish the contract (DECP sourceDataset codes, e.g. 'pes_marche_2024')."
+    },
+    "price_form": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "How the price is set (DECP formePrix: Unitaire, Forfaitaire or Mixte)."
+    },
+    "price_types": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The kinds of price, as the register words them (DECP typesPrix, e.g. 'Définitif ferme', 'Définitif révisable')."
+    },
+    "purchasing_techniques": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The purchasing techniques used (DECP techniques: Accord-cadre, Système d'acquisition dynamique, Concours...)."
+    },
+    "execution_terms": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "How the contract is executed (DECP modalitesExecution: Tranches, Bons de commande, Marchés subséquents)."
+    },
+    "general_terms": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The general administrative terms the contract refers to (DECP ccag)."
+    },
+    "social_considerations": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The social considerations in the contract (DECP considerationsSociales)."
+    },
+    "environmental_considerations": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The environmental considerations in the contract (DECP considerationsEnvironnementales); is_green is true when there are any."
+    },
+    "is_innovative": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "The contract buys innovative works, supplies or services (DECP marcheInnovant)."
+    },
+    "has_advance": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "An advance on the price was granted to the winners (DECP attributionAvance)."
+    },
+    "advance_rate": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "The advance as a share of the contract value, 0 to 1 (DECP tauxAvance)."
+    },
+    "subcontracting_declared": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "The winners declared subcontractors when the contract was notified (DECP sousTraitanceDeclaree)."
+    },
+    "group_type": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The form of the winners' group (DECP typeGroupementOperateurs: Conjoint, Solidaire)."
+    },
+    "eu_origin_share": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "The share of the goods that comes from the EU, 0 to 1, for the food, vehicle, health and clothing supplies that must state it (DECP origineUE)."
+    },
+    "national_origin_share": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "The share of the goods that comes from the buyer's country, 0 to 1 (DECP origineFrance)."
     }
   },
   "additionalProperties": false
