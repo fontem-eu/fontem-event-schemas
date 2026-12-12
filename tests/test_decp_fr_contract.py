@@ -62,3 +62,9 @@ def test_only_a_register_retires_its_contracts():
     with pytest.raises(EventValidationError):
         validate("RetireRegisterContract", 1, builders.retire_register_contract(
             contract_key="b9aa7947", source="ted", reason="no_longer_published"))
+
+
+def test_a_call_off_names_its_framework_and_a_repeated_ceiling_its_doubt():
+    payload = _contract(framework_id="decp-fr:200070324:2021AC04", framework_id_source="decp-fr",
+                        value_low_confidence=True, value_quality_flag="repeated_ceiling")
+    validate("UpsertContract", 1, payload)
