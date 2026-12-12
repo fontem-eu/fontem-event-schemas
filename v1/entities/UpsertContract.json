@@ -186,9 +186,10 @@
         "value_disagreement",
         "implausible_magnitude",
         "unverified_single_signal",
+        "repeated_ceiling",
         null
       ],
-      "description": "Why the value is (or is not) trustworthy."
+      "description": "Why the value is (or is not) trustworthy. 'repeated_ceiling': a framework with several holders has one ceiling, which the register repeats on each holder's contract; the value stands on one of them and is left out of totals (value_low_confidence) on the others."
     },
     "value_low_confidence": {
       "type": [
@@ -397,9 +398,10 @@
         "opt-100",
         "bt-125",
         "base-pt",
+        "decp-fr",
         null
       ],
-      "description": "Which reference framework_id was read from, so a consumer can weigh the link. 'opt-100' = the OPT-100 Framework Notice Identifier on efac:SettledContract — the strong signal, carried by 89.4% of 2025 and 98.3% of 2026 framework-flagged award notices. 'bt-125' = the fallback previous-notice reference (cac:TenderingProcess/cac:NoticeDocumentReference), weaker because BT-125 is the general back-link and may name a planning or other prior notice rather than the framework; it is also the form that publishes the publication number zero-padded (BT-125 '00536632-2024' for OPT-100 '536632-2024'), which builders.normalise_framework_id strips before emit. Absent when framework_id is absent; base-pt = a Portuguese BASE framework agreement, keyed 'base-pt:<its procedure id>' (numAcordoQuadro)."
+      "description": "Which reference framework_id was read from, so a consumer can weigh the link. 'opt-100' = the OPT-100 Framework Notice Identifier on efac:SettledContract — the strong signal, carried by 89.4% of 2025 and 98.3% of 2026 framework-flagged award notices. 'bt-125' = the fallback previous-notice reference (cac:TenderingProcess/cac:NoticeDocumentReference), weaker because BT-125 is the general back-link and may name a planning or other prior notice rather than the framework; it is also the form that publishes the publication number zero-padded (BT-125 '00536632-2024' for OPT-100 '536632-2024'), which builders.normalise_framework_id strips before emit. Absent when framework_id is absent; base-pt = a Portuguese BASE framework agreement, keyed 'base-pt:<its procedure id>' (numAcordoQuadro); decp-fr = the French framework a call-off names (DECP idAccordCadre), keyed 'decp-fr:<buyer SIREN>:<the buyer's number for it>'."
     },
     "framework_max_value_eur": {
       "type": [
