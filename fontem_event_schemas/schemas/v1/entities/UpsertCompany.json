@@ -32,7 +32,10 @@
     "aliases":     { "type": ["array", "null"], "items": { "type": "string" }, "description": "GLEIF OtherEntityNames (trade/transliterated/previous names) — verbatim, for entity matching." },
     "nuts":        { "type": ["string", "null"], "description": "The NUTS-3 region of the company's seat, as a register records it (e.g. BASE adjudicatarios NUTsCod)." },
     "activity_code": {"type": ["string", "null"], "description": "The company's main activity in the national business register (France: NAF rév. 2 code, e.g. '43.99C')."},
-    "size_category": {"type": ["string", "null"], "description": "The size class the national statistics office gives the enterprise (INSEE catégorie d'entreprise: PME, ETI, GE)."}
+    "size_category": {"type": ["string", "null"], "description": "The size class the national statistics office gives the enterprise (INSEE catégorie d'entreprise: PME, ETI, GE)."},
+    "share_capital": {"type": ["number", "null"], "minimum": 0, "description": "The share capital the company's register states, in share_capital_currency. The legal minimum of what the partners put in, not what the company is worth."},
+    "share_capital_currency": {"type": ["string", "null"], "pattern": "^[A-Z]{3}$", "description": "ISO 4217 code of share_capital."},
+    "struck_off_date": {"type": ["string", "null"], "format": "date", "description": "The day the company was struck off its national business register."}
   },
   "additionalProperties": false
 }
