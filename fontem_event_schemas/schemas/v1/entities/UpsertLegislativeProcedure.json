@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.fontem.eu/v1/entities/UpsertLegislativeProcedure.json",
+  "title": "UpsertLegislativeProcedure",
+  "description": "A European Parliament procedure (legislative, budgetary or a resolution), the hub between debates, votes and the law that came of it. Keyed by the Parliament's process number.",
+  "type": "object",
+  "required": [
+    "process_id",
+    "label"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "process_id": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{4}[A-Z]?$",
+      "description": "e.g. 2022-0066."
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Interinstitutional reference, e.g. 2022/0066(COD)."
+    },
+    "procedure_type": {
+      "type": "string",
+      "minLength": 1,
+      "description": "e.g. COD (ordinary legislative procedure), RSP (topical resolution)."
+    },
+    "titles": {
+      "type": "object",
+      "description": "Title per official language.",
+      "propertyNames": {
+        "pattern": "^[a-z]{2}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "stage": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Current stage code, e.g. RDG1."
+    },
+    "act_celexes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^3[0-9]{4}[A-Z]{1,2}[0-9]{4}.*$"
+      },
+      "description": "CELEX numbers of the acts CELLAR says this procedure's dossier produced. An exact identifier join, never a title match."
+    }
+  }
+}

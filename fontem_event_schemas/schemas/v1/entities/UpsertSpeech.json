@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.fontem.eu/v1/entities/UpsertSpeech.json",
+  "title": "UpsertSpeech",
+  "description": "One contribution in the verbatim report of a plenary sitting: the words in the language they were spoken, and in English. The other official languages are machine translations and stay in the loader's artifact. Reports are revised for months: a later event replaces the text.",
+  "type": "object",
+  "required": [
+    "speech_id",
+    "sitting_date",
+    "kind",
+    "speaker_id",
+    "language",
+    "text"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "speech_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The Parliament's activity id, e.g. MTG-PL-2026-11-26-OTH-2017106742773."
+    },
+    "sitting_date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "speech",
+        "written_statement",
+        "vote_explanation"
+      ],
+      "description": "Spoken in a debate, handed in writing, or an oral explanation of vote."
+    },
+    "speaker_id": {
+      "type": "string",
+      "pattern": "^[0-9]+$",
+      "description": "person_id of the speaker."
+    },
+    "speaker_name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The name as this report prints it."
+    },
+    "speaker_role": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The role this report gives, in English, e.g. 'on behalf of the Renew Group'."
+    },
+    "speaker_group": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The political group this report prints beside the name."
+    },
+    "debate_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The agenda item it was made under."
+    },
+    "start_time": {
+      "type": "string",
+      "minLength": 1,
+      "description": "ISO 8601 with offset."
+    },
+    "end_time": {
+      "type": "string",
+      "minLength": 1,
+      "description": "ISO 8601 with offset."
+    },
+    "position": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Order within the sitting."
+    },
+    "language": {
+      "type": "string",
+      "pattern": "^[a-z]{2}$",
+      "description": "Language it was made in."
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The words in that language, one paragraph per line. Quote and check this one."
+    },
+    "text_en": {
+      "type": "string",
+      "minLength": 1,
+      "description": "English text, when the original is in another language."
+    },
+    "text_en_origin": {
+      "type": "string",
+      "enum": [
+        "machine",
+        "unstated"
+      ],
+      "description": "machine: the source tags text_en as machine translation."
+    },
+    "report_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The verbatim report section, for citing."
+    }
+  }
+}
