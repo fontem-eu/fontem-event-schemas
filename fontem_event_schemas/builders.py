@@ -10,6 +10,8 @@ from __future__ import annotations
 import re
 from typing import Any, Mapping, Sequence
 
+from .loader import load_schema
+
 
 def upsert_sanctioned_entity(
     *,
@@ -1551,3 +1553,66 @@ def upsert_petition(*, system: str, petition_id: str, **fields: Any) -> dict[str
     out: dict[str, Any] = {"system": system, "petition_id": petition_id}
     out.update({k: fields[k] for k in _PETITION_FIELDS if fields.get(k) is not None})
     return out
+
+
+# ── European Parliament plenary ───────────────────────────────────────
+
+
+def _parliament(event: str, fields: Mapping[str, Any]) -> dict[str, Any]:
+    """The given fields without the empty ones. An unknown field is a
+    TypeError here, not a payload the schema rejects later. False and 0
+    are values, not blanks."""
+    known = load_schema(event)["properties"]
+    unknown = set(fields) - set(known)
+    if unknown:
+        raise TypeError(f"{event}: unknown fields {sorted(unknown)}")
+    return {k: fields[k] for k in known
+            if fields.get(k) is not None and fields[k] not in ("", [], {})}
+
+
+def upsert_politician(
+    *, person_id: str, name: str, is_member: bool, **fields: Any,
+) -> dict[str, Any]:
+    """Build an UpsertPolitician payload (v1): someone who speaks or votes
+    in the European Parliament's plenary, by the Parliament's number."""
+    return _parliament("UpsertPolitician", {
+        "person_id": person_id, "name": name, "is_member": is_member, **fields})
+
+
+def upsert_legislative_procedure(
+    *, process_id: str, label: str, **fields: Any,
+) -> dict[str, Any]:
+    """Build an UpsertLegislativeProcedure payload (v1)."""
+    return _parliament("UpsertLegislativeProcedure", {
+        "process_id": process_id, "label": label, **fields})
+
+
+def upsert_debate(*, debate_id: str, sitting_date: str, **fields: Any) -> dict[str, Any]:
+    """Build an UpsertDebate payload (v1): one plenary agenda item."""
+    return _parliament("UpsertDebate", {
+        "debate_id": debate_id, "sitting_date": sitting_date, **fields})
+
+
+def upsert_speech(  # pylint: disable=too-many-arguments
+    *, speech_id: str, sitting_date: str, kind: str, speaker_id: str,
+    language: str, text: str, **fields: Any,
+) -> dict[str, Any]:
+    """Build an UpsertSpeech payload (v1): one contribution, in the language
+    it was made in. ``text_en`` is for a translation only, so a speech made
+    in English must not carry one."""
+    if language == "en" and fields.get("text_en"):
+        raise ValueError("upsert_speech: text_en on a speech made in English")
+    return _parliament("UpsertSpeech", {
+        "speech_id": speech_id, "sitting_date": sitting_date, "kind": kind,
+        "speaker_id": speaker_id, "language": language, "text": text, **fields})
+
+
+def upsert_parliament_vote(  # pylint: disable=too-many-arguments
+    *, vote_id: str, sitting_date: str, outcome: str, votes_for: int,
+    votes_against: int, votes_abstention: int, **fields: Any,
+) -> dict[str, Any]:
+    """Build an UpsertParliamentVote payload (v1): one roll-call decision."""
+    return _parliament("UpsertParliamentVote", {
+        "vote_id": vote_id, "sitting_date": sitting_date, "outcome": outcome,
+        "votes_for": votes_for, "votes_against": votes_against,
+        "votes_abstention": votes_abstention, **fields})

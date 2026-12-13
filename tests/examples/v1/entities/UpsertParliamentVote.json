@@ -1,0 +1,32 @@
+{
+  "vote_id": "MTG-PL-2026-11-26-DEC-201319",
+  "sitting_date": "2026-11-26",
+  "voted_at": "2026-11-26T12:08:13+01:00",
+  "item_id": "MTG-PL-2026-11-26-VOT-ITM-993482",
+  "titles": {
+    "en": "Reduction of methane emissions in the energy sector: postponement of certain obligations ***I"
+  },
+  "subject": "Proposal to vote on amendments",
+  "outcome": "rejected",
+  "votes_for": 240,
+  "votes_against": 346,
+  "votes_abstention": 9,
+  "voters_for": [
+    "257139",
+    "197701",
+    "257087"
+  ],
+  "voters_against": [
+    "197691",
+    "124713",
+    "256980"
+  ],
+  "voters_abstention": [
+    "256969",
+    "257098",
+    "197653"
+  ],
+  "corrected_to_abstention": [
+    "256841"
+  ]
+}

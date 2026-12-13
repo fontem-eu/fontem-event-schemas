@@ -1,0 +1,28 @@
+{
+  "person_id": "22858",
+  "name": "Fabienne Keller",
+  "given_name": "Fabienne",
+  "family_name": "Keller",
+  "is_member": true,
+  "country": "FRA",
+  "mandates": [
+    {
+      "term": 9,
+      "country": "FRA",
+      "start_date": "2019-07-02",
+      "end_date": "2024-07-15"
+    },
+    {
+      "term": 10,
+      "country": "FRA",
+      "start_date": "2024-07-16"
+    }
+  ],
+  "groups": [
+    {
+      "code": "Renew",
+      "name": "Renew Europe Group",
+      "start_date": "2024-07-16"
+    }
+  ]
+}
