@@ -1,5 +1,7 @@
 """Tests for the shared procurement-integrity indicators."""
-from fontem_event_schemas.integrity import contract_red_flags
+import pytest
+
+from fontem_event_schemas.integrity import UNCLASSIFIED_PROCEDURES, contract_red_flags
 
 
 def test_single_bidder_open_competitive():
@@ -48,3 +50,18 @@ def test_partial_inputs_count_only_present():
     assert f["is_non_open"] is False and f["is_no_call"] is False
     assert "is_single_bidder" not in f
     assert f["integrity_red_flags"] == 0
+
+
+@pytest.mark.parametrize("procedure", sorted(UNCLASSIFIED_PROCEDURES))
+def test_a_procedure_that_says_nothing_is_neither_flagged_nor_cleared(procedure):
+    """"Other single-stage procedure" read as "No call for bids" on 23,484
+    notices. None, not absent: the store must drop the flag it holds."""
+    f = contract_red_flags({"tenders_received": 1, "procedure_type": procedure})
+    assert f["is_non_open"] is None and f["is_no_call"] is None
+    assert f["integrity_red_flags"] == 1   # the single bidder alone
+
+
+def test_an_unclassified_procedure_alone_takes_the_count_back():
+    """Nothing is known, so there is nothing to count."""
+    assert contract_red_flags({"procedure_type": "oth-single"}) == {
+        "is_non_open": None, "is_no_call": None, "integrity_red_flags": None}
