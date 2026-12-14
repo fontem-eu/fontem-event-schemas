@@ -27,10 +27,11 @@
       "type": "string",
       "enum": [
         "speech",
+        "chair",
         "written_statement",
         "vote_explanation"
       ],
-      "description": "Spoken in a debate, handed in writing, or an oral explanation of vote."
+      "description": "Spoken in a debate; said from the chair to run the sitting ('The next item is …'); handed in writing; or an oral explanation of vote."
     },
     "speaker_id": {
       "type": "string",
