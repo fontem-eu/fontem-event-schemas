@@ -107,6 +107,38 @@
         }
       },
       "description": "Political group memberships, oldest first."
+    },
+    "national_parties": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "start_date"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Short label, e.g. Ren, PSD."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Full name, in the party's own language where the Parliament gives no English one."
+          },
+          "start_date": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "end_date": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          }
+        }
+      },
+      "description": "National party memberships the Parliament records, oldest first."
     }
   }
 }
