@@ -1107,6 +1107,12 @@ def test_retire_contract_notice_names_the_notice_and_what_stays():
     validate("RetireContractNotice", 1, payload)
 
 
+def test_retire_contract_notice_takes_a_number_without_its_zeros():
+    validate("RetireContractNotice", 1, builders.retire_contract_notice(
+        ted_notice_id="92074-2023", superseded_by="092074-2023",
+        reason="unpadded_number_twin"))
+
+
 def test_retire_contract_notice_takes_only_a_known_reason():
     payload = builders.retire_contract_notice(
         ted_notice_id="2019/S 200-484950", superseded_by="484950-2019",

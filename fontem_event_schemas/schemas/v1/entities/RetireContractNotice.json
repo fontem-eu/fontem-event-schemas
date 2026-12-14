@@ -23,9 +23,10 @@
     "reason": {
       "type": "string",
       "enum": [
-        "ojs_reference_twin"
+        "ojs_reference_twin",
+        "unpadded_number_twin"
       ],
-      "description": "Why it is retired. 'ojs_reference_twin': ted_notice_id is an Official Journal reference, and superseded_by is the publication number of the same notice."
+      "description": "Why it is retired. 'ojs_reference_twin': ted_notice_id is an Official Journal reference, and superseded_by is the publication number of the same notice. 'unpadded_number_twin': ted_notice_id is the publication number without its leading zeros ('92074-2023'), and superseded_by the number as the notice carries it ('092074-2023')."
     }
   },
   "additionalProperties": false
