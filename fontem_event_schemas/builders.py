@@ -1258,7 +1258,9 @@ def retire_contract_notice(
 ) -> dict[str, Any]:
     """Build a RetireContractNotice payload (v1): take ``ted_notice_id``
     out of the graph, since the same publication is held as
-    ``superseded_by``. Emit it on the retired notice's own IRI."""
+    ``superseded_by``. ``reason`` says which kind of copy it is
+    ('ojs_reference_twin', 'unpadded_number_twin'). Emit it on the retired
+    notice's own IRI."""
     return {"ted_notice_id": ted_notice_id, "superseded_by": superseded_by,
             "reason": reason}
 
