@@ -49,6 +49,10 @@
       "minLength": 1,
       "description": "What was voted on, in English, e.g. 'Amendment 33'."
     },
+    "final": {
+      "type": "boolean",
+      "description": "Whether this is the vote on the whole text (a resolution, a proposal, a provisional agreement) rather than on an amendment or a part of it."
+    },
     "outcome": {
       "type": "string",
       "enum": [
