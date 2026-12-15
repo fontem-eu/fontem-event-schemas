@@ -153,14 +153,21 @@ def upsert_company(
         elif v is not None and v != "":
             out[k] = v
     if notice_profile is not None:
-        unknown = set(notice_profile) - set(NOTICE_PROFILE_FIELDS)
-        if unknown:
-            raise ValueError(f"not notice profile fields: {sorted(unknown)}")
-        for k in NOTICE_PROFILE_FIELDS:
-            v = notice_profile.get(k)
-            if isinstance(v, (list, tuple)):
-                v = list(v) or None
-            out[k] = None if v == "" else v
+        out.update(_notice_profile(notice_profile))
+    return out
+
+
+def _notice_profile(profile: "Mapping[str, Any]") -> dict[str, Any]:
+    """Every NOTICE_PROFILE_FIELDS key; an empty or missing one is null."""
+    unknown = set(profile) - set(NOTICE_PROFILE_FIELDS)
+    if unknown:
+        raise ValueError(f"not notice profile fields: {sorted(unknown)}")
+    out: dict[str, Any] = {}
+    for k in NOTICE_PROFILE_FIELDS:
+        v = profile.get(k)
+        if isinstance(v, (list, tuple)):
+            v = list(v) or None
+        out[k] = None if v == "" else v
     return out
 
 
