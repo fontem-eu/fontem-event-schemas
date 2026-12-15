@@ -103,6 +103,16 @@ COMPANY_IDENTITY_FIELDS = (
 )
 
 
+# What tender notices say of a record (TED), as a whole: upsert_company's
+# `notice_profile` emits every one of these keys, so a profile replaces the
+# last one and a field no notice states any more is cleared (null).
+NOTICE_PROFILE_FIELDS = (
+    "notice_postal_codes", "notice_cities", "notice_nuts", "notice_websites",
+    "notice_email_domains", "notice_size", "notice_listed", "notice_natural_person",
+    "notice_owner_countries",
+)
+
+
 def upsert_company(
     *,
     gmr_id: str,
@@ -115,8 +125,13 @@ def upsert_company(
     legal_form: str | None = None,
     postal_code: str | None = None,
     identity: "Mapping[str, Any] | None" = None,
+    notice_profile: "Mapping[str, Any] | None" = None,
 ) -> dict[str, Any]:
     """Build an UpsertCompany payload (v1).
+
+    `notice_profile` is what tender notices say of the record, whole (see
+    ``NOTICE_PROFILE_FIELDS``): every field is emitted, an empty or missing
+    one as null, which clears it. Unknown keys fail, as for `identity`.
 
     `identity` bundles the optional GLEIF identity block — see
     ``COMPANY_IDENTITY_FIELDS``. Keys map straight onto the schema;
@@ -137,6 +152,15 @@ def upsert_company(
                 out["aliases"] = list(v)
         elif v is not None and v != "":
             out[k] = v
+    if notice_profile is not None:
+        unknown = set(notice_profile) - set(NOTICE_PROFILE_FIELDS)
+        if unknown:
+            raise ValueError(f"not notice profile fields: {sorted(unknown)}")
+        for k in NOTICE_PROFILE_FIELDS:
+            v = notice_profile.get(k)
+            if isinstance(v, (list, tuple)):
+                v = list(v) or None
+            out[k] = None if v == "" else v
     return out
 
 

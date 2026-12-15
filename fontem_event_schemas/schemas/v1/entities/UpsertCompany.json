@@ -35,7 +35,16 @@
     "size_category": {"type": ["string", "null"], "description": "The size class the national statistics office gives the enterprise (INSEE catégorie d'entreprise: PME, ETI, GE)."},
     "share_capital": {"type": ["number", "null"], "minimum": 0, "description": "The share capital the company's register states, in share_capital_currency. The legal minimum of what the partners put in, not what the company is worth."},
     "share_capital_currency": {"type": ["string", "null"], "pattern": "^[A-Z]{3}$", "description": "ISO 4217 code of share_capital."},
-    "struck_off_date": {"type": ["string", "null"], "format": "date", "description": "The day the company was struck off its national business register."}
+    "struck_off_date": {"type": ["string", "null"], "format": "date", "description": "The day the company was struck off its national business register."},
+    "notice_postal_codes": {"type": ["array", "null"], "items": {"type": "string"}, "maxItems": 50, "description": "Every postcode tender notices give the record (TED), most often given first. A firm's branches give theirs, so a record has places, not one place. Null clears it."},
+    "notice_cities": {"type": ["array", "null"], "items": {"type": "string"}, "maxItems": 50, "description": "Every town tender notices give the record, most often given first. Null clears it."},
+    "notice_nuts": {"type": ["array", "null"], "items": {"type": "string"}, "maxItems": 50, "description": "Every NUTS region tender notices give the record, most often given first. Null clears it."},
+    "notice_websites": {"type": ["array", "null"], "items": {"type": "string"}, "maxItems": 20, "description": "The websites tender notices give the record: host names, lower case, without www. Null clears it."},
+    "notice_email_domains": {"type": ["array", "null"], "items": {"type": "string"}, "maxItems": 20, "description": "The domains of the e-mail addresses tender notices give the record; never a mailbox. Null clears it."},
+    "notice_size": {"type": ["string", "null"], "description": "The size the latest tender notice states (eForms micro | small | medium | large; older notices sme | large). Null clears it."},
+    "notice_listed": {"type": ["boolean", "null"], "description": "Whether the latest tender notice to say so states the record is listed on a regulated market. Null clears it."},
+    "notice_natural_person": {"type": ["boolean", "null"], "description": "A tender notice states the record is a natural person. Null clears it."},
+    "notice_owner_countries": {"type": ["array", "null"], "items": {"type": "string", "pattern": "^[A-Z]{3}$"}, "maxItems": 50, "description": "The nationalities of the beneficial owners tender notices list for the record (ISO 3166-1 alpha-3). Null clears it."}
   },
   "additionalProperties": false
 }
